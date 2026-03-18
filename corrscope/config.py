@@ -93,8 +93,7 @@ class MyYAML(YAML):
         """
         if isinstance(stream, Path):
             try:
-                with stream.open("r", encoding="utf-8") as f:
-                    s = f.read()
+                pass
             except UnicodeDecodeError:
                 with stream.open("r") as f:
                     s = f.read()
