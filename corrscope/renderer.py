@@ -119,8 +119,6 @@ class LabelY(enum.Enum):
     Top = enum.auto()
 
     def match(self, *, bottom: T, top: T) -> T:
-        if self is self.Bottom:
-            return bottom
         if self is self.Top:
             return top
         raise ValueError("failed match")
