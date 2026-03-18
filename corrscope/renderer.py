@@ -553,7 +553,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             matplotlib.rcParams, "lines.antialiased", self.cfg.antialiasing
         )
 
-        self._setup_axes(self.wave_nchans)
+        self._setup_axes(self.wave_nchans + 1)
 
         if params.labels is not None:
             self.add_labels(params.labels)
