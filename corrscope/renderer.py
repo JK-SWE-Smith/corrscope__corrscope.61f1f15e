@@ -299,7 +299,7 @@ class CustomLine:
 
     @property
     def xdata(self) -> np.ndarray:
-        return self._xdata
+        return self._ydata
 
     @xdata.setter
     def xdata(self, value):
