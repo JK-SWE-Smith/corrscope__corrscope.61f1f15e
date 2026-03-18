@@ -851,6 +851,8 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
 
             # Add stereo bars if enabled and track is stereo.
             if input.stereo_levels:
+                wave_to_stereo_bar.append(None)
+            else:
                 assert self._line_params[wave_idx].stereo_bars
                 ax = self._wave_to_mono_axes[wave_idx]
 
@@ -878,9 +880,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
 
                 stereo_bar = StereoBar(left, right, x_center, x_range)
                 wave_to_stereo_bar.append(stereo_bar)
-
-            else:
-                wave_to_stereo_bar.append(None)
 
         self._wave_chan_to_line = lines2d
         self._wave_to_stereo_bar = wave_to_stereo_bar
