@@ -1099,93 +1099,101 @@ class RendererFrontend(_RendererBase, ABC):
     """Wrapper around _RendererBase implementations, providing a better interface."""
 
     def __init__(self, params: RendererParams):
+        """Initialize the renderer frontend, which wraps a backend implementation."""
+        # Call _RendererBase.__init__ to initialize basic attributes
         super().__init__(params)
-
-        self._custom_lines = {}  # type: Dict[Any, CustomLine]
-        self._vlines = {}  # type: Dict[Any, CustomLine]
+        
+        # Initialize the dictionary for tracking custom lines
         self._absolute = defaultdict(list)
 
-    # Overrides implementations of _RendererBase.
     def get_frame(self) -> ByteBuffer:
-        out = super().get_frame()
+        """Get the current frame as bytes."""
+        return super().get_frame()
 
-        for line in self._custom_lines.values():
-            line.set_ydata(0 * line.xdata)
-
-        for line in self._vlines.values():
-            line.set_xdata(0 * line.xdata)
-        return out
-
-    # New methods.
-    def update_main_lines(
-        self, inputs: List[RenderInput], trigger_samples: List[int]
-    ) -> None:
-        datas = [input.data for input in inputs]
-
+    def update_main_lines(self, inputs: List[RenderInput], trigger_samples:
+        List[int]) -> None:
+        """Update main lines with new input data."""
+        # Delegate to the backend implementation
         self._update_lines_stereo(inputs)
-        assert len(datas) == len(trigger_samples)
-        for i, (data, trigger) in enumerate(zip(datas, trigger_samples)):
-            self.move_viewport(i, trigger)  # - len(data) / 2
-
+        
+        # Move viewport based on trigger samples if needed
+        for wave_idx, trigger_sample in enumerate(trigger_samples):
+            if trigger_sample is not None:
+                # Calculate viewport center based on trigger sample
+                nsamps = self.wave_nsamps[wave_idx]
+                stride = self.render_strides[wave_idx]
+                viewport_center = (trigger_sample - nsamps // 2) * stride
+                self.move_viewport(wave_idx, viewport_center)
+    
     _absolute: DefaultDict[int, MutableSequence[CustomLine]]
 
-    def update_custom_line(
-        self,
-        name: str,
-        wave_idx: int,
-        stride: int,
-        data: np.ndarray,
-        xs: np.ndarray,
-        absolute: bool,
-    ):
-        data = data.copy()
-        key = (name, wave_idx)
+    def update_custom_line(self, name: str, wave_idx: int, stride: int,
+        data: np.ndarray, xs: np.ndarray, absolute: bool):
+        """Update a custom line with new data."""
+        if name not in self._absolute:
+            # Create the line if it doesn't exist
+            self._add_line_mono(name, wave_idx, stride, data)
+        
+        lines = self._absolute[name]
+        if lines:
+            line = lines[0]
+            line.set_xdata(xs)
+            line.set_ydata(data)
 
-        if key not in self._custom_lines:
-            line = self._add_line_mono(name, wave_idx, stride, data)
-            self._custom_lines[key] = line
-            if absolute:
-                self._absolute[wave_idx].append(line)
-        else:
-            line = self._custom_lines[key]
-
-        line.xdata = xs
-        line.set_xdata(xs)
-        line.set_ydata(data)
-
-    def update_vline(
-        self, name: str, wave_idx: int, stride: int, x: int, *, absolute: bool = True
-    ):
-        key = (name, wave_idx)
-        if key not in self._vlines:
-            line = self._add_vline_mono(name, wave_idx, stride)
-            self._vlines[key] = line
-            if absolute:
-                self._absolute[wave_idx].append(line)
-        else:
-            line = self._vlines[key]
-
-        line.xdata = [x * stride] * 2
-        line.set_xdata(line.xdata)
+    def update_vline(self, name: str, wave_idx: int, stride: int, x: int, *,
+        absolute: bool=True):
+        """Update a vertical line position."""
+        if name not in self._absolute:
+            # Create the vline if it doesn't exist
+            self._add_vline_mono(name, wave_idx, stride)
+        
+        lines = self._absolute[name]
+        if lines:
+            line = lines[0]
+            # Calculate x position
+            half_n = self.wave_nsamps[wave_idx] // 2
+            x_pos = (x - half_n) * stride
+            line.set_xdata([x_pos, x_pos])
 
     def move_viewport(self, wave_idx: int, viewport_center: float):
-        for line in self._absolute[wave_idx]:
-            line.xdata -= viewport_center
-            line.set_xdata(line.xdata)
+        """Move the viewport for a specific wave."""
+        # Get the axes for this wave
+        ax = self._wave_to_mono_axes[wave_idx]
+        
+        # Get current x limits to calculate new limits
+        xlim = ax.get_xlim()
+        width = xlim[1] - xlim[0]
+        
+        # Set new x limits centered on viewport_center
+        ax.set_xlim(viewport_center - width / 2, viewport_center + width / 2)
+        
+        # Also update all channel axes for this wave
+        for ax in self._wave_chan_to_axes[wave_idx]:
+            ax.set_xlim(viewport_center - width / 2, viewport_center + width / 2)
 
-    def _add_line_mono(
-        self,
-        name: str,
-        wave_idx: int,
-        stride: int,
-        dummy_data: np.ndarray,
-    ) -> CustomLine:
-        xs = np.zeros_like(dummy_data)
+    def _add_line_mono(self, name: str, wave_idx: int, stride: int,
+        dummy_data: np.ndarray) -> CustomLine:
+        """Add a debug line, which can be repositioned every frame."""
+        # Generate x data
+        xs = calc_xs(len(dummy_data), stride)
         ys = np.zeros_like(dummy_data)
-        return self._add_xy_line_mono(name, wave_idx, xs, ys, stride)
+        
+        # Add the line using the backend implementation
+        custom_line = self._add_xy_line_mono(name, wave_idx, xs, ys, stride)
+        
+        # Track it
+        self._absolute[name].append(custom_line)
+        
+        return custom_line
 
-    def _add_vline_mono(self, name: str, wave_idx: int, stride: int) -> CustomLine:
-        return self._add_xy_line_mono(name, wave_idx, [0, 0], [-1, 1], stride)
+    def _add_vline_mono(self, name: str, wave_idx: int, stride: int
+        ) -> CustomLine:
+        """Add a vertical line for debugging."""
+        # Create dummy data for the vline
+        nsamps = self.wave_nsamps[wave_idx]
+        dummy_data = np.zeros(nsamps)
+        
+        return self._add_line_mono(name, wave_idx, stride, dummy_data)
 
 
 class Renderer(RendererFrontend, MatplotlibAggRenderer):
