@@ -303,7 +303,7 @@ class CustomLine:
 
     @xdata.setter
     def xdata(self, value):
-        self._xdata = np.array(value)
+        self._xdata = value
 
     set_xdata: UpdateOneLine
     set_ydata: UpdateOneLine
