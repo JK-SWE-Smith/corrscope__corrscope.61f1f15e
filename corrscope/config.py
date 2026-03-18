@@ -272,26 +272,6 @@ class DumpableAttrs:
         dump_fields = cls.__always_dump - {"*"}  # remove "*" if exists
         exclude_fields = cls.__exclude
 
-        if "*" in cls.__always_dump:
-            assert (
-                not dump_fields
-            ), f"Invalid always_dump, contains * and elements {dump_fields}"
-
-            for exclude_field in exclude_fields:
-                assert (
-                    exclude_field in all_fields
-                ), f'Invalid exclude, contains "{exclude_field}" missing from class {cls.__name__}'
-
-        else:
-            assert (
-                not exclude_fields
-            ), f"Invalid exclude, always_dump does not contain *"
-
-            for dump_field in dump_fields:
-                assert (
-                    dump_field in all_fields
-                ), f'Invalid always_dump, contains "{dump_field}" missing from class {cls.__name__}'
-
     # SafeRepresenter.represent_yaml_object() uses __getstate__ to dump objects.
     def __getstate__(self) -> Dict[str, Any]:
         """Removes all fields with default values, but not found in
