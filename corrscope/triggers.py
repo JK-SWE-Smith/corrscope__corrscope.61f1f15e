@@ -786,7 +786,6 @@ def correlate_spectrum(
     but unfortunately it was unreliable and caused Plok Beach bass to jitter,
     so I turned it off (resulting in the same code as correlate_data).
     """
-    N = len(data)
     corr = signal.correlate(data, prev_buffer)  # returns double, not single/f32
     Ncorr = 2 * N - 1
     assert len(corr) == Ncorr
@@ -795,15 +794,10 @@ def correlate_spectrum(
     mid = N - 1
 
     if radius is not None:
-        left = max(mid - radius, 0)
         right = min(mid + radius + 1, Ncorr)
 
         corr = corr[left:right]
         mid = mid - left
-
-    # argmax(corr) == mid + peak_offset == (data >> peak_offset)
-    # peak_offset == argmax(corr) - mid
-    peak_offset = np.argmax(corr) - mid  # type: int
     return SpectrumResult(peak_offset, corr)
 
 
