@@ -667,7 +667,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         """
         When calling _axes_factory() with the same position twice, we should pass a
         different label to get a different Axes, to avoid warning:
-        
+    
         >>> Adding an axes using the same arguments as a previous axes
         currently reuses the earlier instance.
         In a future version, a new instance will always be created and returned.
@@ -690,37 +690,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             axes.set_prop_cycle(color=colors)
 
             self._wave_to_mono_axes.append(axes)
-
-        # Setup axes
-        for wave_idx, N in enumerate(self.wave_nsamps):
-            chan_to_axes = self._wave_chan_to_axes[wave_idx]
-
-            # Calculate the bounds of an Axes object to match the scale of calc_xs()
-            # (unless cfg.viewport_width != 1).
-            viewport_stride = self.render_strides[wave_idx] * cfg.viewport_width
-            xlims = calc_limits(N, viewport_stride)
-            ylim = cfg.viewport_height
-
-            def scale_axes(ax: "Axes"):
-                ax.set_xlim(*xlims)
-                ax.set_ylim(-ylim, ylim)
-
-            scale_axes(self._wave_to_mono_axes[wave_idx])
-
-            # When using overlay stereo, all channels map to the same Axes object.
-            for ax in unique_by_id(chan_to_axes):
-                scale_axes(ax)
-
-                # Setup midlines (depends on max_x and wave_data)
-                midline_color = cfg.midline_color
-                midline_width = cfg.grid_line_width
-
-                # Not quite sure if midlines or gridlines draw on top
-                kw = dict(color=midline_color, linewidth=midline_width)
-                if cfg.v_midline:
-                    ax.axvline(x=calc_center(viewport_stride), **kw)
-                if cfg.h_midline:
-                    ax.axhline(y=0, **kw)
 
         self._save_background()
 
