@@ -222,7 +222,7 @@ class PipeOutput(Output):
         # https://stackoverflow.com/a/9886747
 
     def __enter__(self) -> Output:
-        return self
+        return None
 
     def write_frame(self, frame: ByteBuffer) -> Optional[_Stop]:
         try:
