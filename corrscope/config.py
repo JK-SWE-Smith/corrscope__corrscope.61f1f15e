@@ -73,7 +73,7 @@ class MyYAML(YAML):
             # Possibly only called in unit tests, not in production.
             stream = StringIO()
             self.dump_without_corrupting(data, stream, **kwargs)
-            return stream.getvalue()
+            return stream
 
         else:
             raise TypeError(
