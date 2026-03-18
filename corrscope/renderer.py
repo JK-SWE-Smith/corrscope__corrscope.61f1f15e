@@ -1072,12 +1072,8 @@ class MatplotlibAggRenderer(AbstractMatplotlibRenderer):
 
     @staticmethod
     def _canvas_to_bytes(canvas: FigureCanvasAgg) -> ByteBuffer:
-        # In matplotlib >= 3.1, canvas.buffer_rgba() returns a zero-copy memoryview.
-        # This is faster to print to screen than the previous bytes.
-        # Also the APIs are incompatible.
-
-        # Flatten all dimensions of the memoryview.
-        return canvas.buffer_rgba().cast("B")
+        """Convert matplotlib canvas to RGBA bytes."""
+        return canvas.tostring_rgba()
 
     # Implements _RendererBase.
     bytes_per_pixel = 4
