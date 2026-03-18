@@ -871,11 +871,11 @@ class ZeroCrossingTrigger(PostTrigger):
 
         if wave[index] < 0:
             direction = 1
-            test = lambda a: a >= 0
+            test = lambda a: a <= 0
 
         elif wave[index] > 0:
             direction = -1
-            test = lambda a: a <= 0
+            test = lambda a: a >= 0
 
         else:  # self._wave[sample] == 0
             return index + 1
