@@ -80,9 +80,10 @@ class Config(
     # FFmpeg accepts FPS as a fraction. (decimals may work, but are inaccurate.)
 
     # Both before_* functions should be idempotent, AKA calling twice does no harm.
-    def before_preview(self) -> None:
+    def before_preview(self) ->None:
         """Called *once* before preview. Does nothing."""
-        self.render.before_preview()
+        """TODO: Implement this function"""
+        self.render_subfps = 2
 
     def before_record(self) -> None:
         """Called *once* before recording video. Force high-quality rendering."""
