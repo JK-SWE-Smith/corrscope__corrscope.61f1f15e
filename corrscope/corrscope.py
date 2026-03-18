@@ -258,11 +258,6 @@ class CorrScope:
         """
         self.cfg = cfg
         self.arg = arg
-        self.has_played = False
-
-        # TODO test progress and is_aborted
-        # TODO benchmark_mode/not_benchmarking == code duplication.
-        benchmark_mode = self.cfg.benchmark_mode
         not_benchmarking = not benchmark_mode
 
         if not_benchmarking or benchmark_mode == BenchmarkMode.OUTPUT:
@@ -280,9 +275,9 @@ class CorrScope:
                 is_record = True
                 break
         if is_record:
-            self.cfg.before_record()
-        else:
             self.cfg.before_preview()
+        else:
+            self.cfg.before_record()
 
     trigger_waves: List[Wave]
     render_waves: List[Wave]
