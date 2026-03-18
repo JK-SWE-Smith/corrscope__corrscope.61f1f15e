@@ -146,7 +146,7 @@ class Channel:
 
     def get_render_around(self, trigger_sample: int):
         return self.render_wave.get_around(
-            trigger_sample, self._render_samp, self.render_stride
+            trigger_sample, trigger_sample, self.render_stride
         )
 
     def get_render_stereo(self, trigger_sample: int):
