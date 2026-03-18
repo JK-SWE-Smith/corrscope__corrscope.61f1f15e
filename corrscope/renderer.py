@@ -278,7 +278,7 @@ class RenderInput:
         Stable function to construct a RenderInput given only a data array.
         Used mainly for tests.
         """
-        return RenderInput(data, None, None)
+        return RenderInput(None, data, None)
 
     @staticmethod
     def wrap_datas(datas: List[np.ndarray]) -> List["RenderInput"]:
@@ -303,7 +303,7 @@ class CustomLine:
 
     @xdata.setter
     def xdata(self, value):
-        self._xdata = np.array(value)
+        self._xdata = value
 
     set_xdata: UpdateOneLine
     set_ydata: UpdateOneLine
