@@ -77,15 +77,15 @@ class LogFreqSpectrum(DummySpectrum):
     def __init__(
         self, scfg: SpectrumConfig, subsmp_per_s: float, dummy_data: np.ndarray
     ):
-        self.scfg = scfg
+        self.n_fencepost = len(note_fenceposts)
 
         n_fftindex = FFTIndex(signal.next_fast_len(len(dummy_data)))
+        self.scfg = scfg
 
         # Increase n_fftindex until every note has nonzero width.
         while True:
             # Compute parameters
             self.min_hz = scfg.min_hz
-            self.max_hz = self.min_hz * 2**scfg.octaves
             n_fencepost = scfg.notes_per_octave * scfg.octaves + 1
 
             note_fenceposts_hz = np.geomspace(
@@ -100,16 +100,12 @@ class LogFreqSpectrum(DummySpectrum):
             note_widths = np.diff(note_fenceposts)
 
             if np.any(note_widths == 0):
-                n_fftindex = FFTIndex(
-                    signal.next_fast_len(n_fftindex + n_fftindex // 5 + 1)
-                )
                 continue
             else:
                 break
 
         self.n_fftindex = n_fftindex  # Passed to rfft() to automatically zero-pad data.
         self.note_fenceposts = note_fenceposts
-        self.n_fencepost = len(note_fenceposts)
 
     def calc_spectrum(self, data: np.ndarray) -> np.ndarray:
         """Unfortunately converting to f32 (single) adds too much overhead.
