@@ -114,14 +114,10 @@ RegionFactory = Callable[[RegionSpec], Region]  # f(row, column) -> Region
 
 class RendererLayout:
     def __init__(self, cfg: LayoutConfig, wave_nchans: List[int]):
+        """TODO: Implement this function"""
         self.cfg = cfg
-        self.nwaves = len(wave_nchans)
         self.wave_nchans = wave_nchans
-
-        self.orientation = cfg.orientation
-        self.stereo_orientation = cfg.stereo_orientation
-
-        # Setup layout
+        self.nwaves = len(wave_nchans)
         self._calc_layout()
 
     # Shape of wave slots
