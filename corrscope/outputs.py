@@ -184,7 +184,7 @@ class _FFmpegProcess:
             raise MissingFFmpegError() from e
 
     def _generate_args(self) -> List[str]:
-        return [arg for template in self.templates for arg in shlex.split(template)]
+        return [arg for template in self.templates for arg in template]
 
 
 def ffmpeg_input_video(cfg: "Config") -> List[str]:
