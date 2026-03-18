@@ -466,14 +466,14 @@ class CorrelationTrigger(MainTrigger):
         data_nsubsmp = self.A + self._trigger_diameter + self.B
 
         trigger_begin = max(
-            pos - self._smp_per_frame, pos - self._trigger_diameter // 2
+            pos - self._smp_per_frame, pos - 2
         )
         data_begin = trigger_begin - stride * self.A
 
         # Get subsampled data (1D, downmixed to mono)
         # [data_nsubsmp = A + _trigger_diameter + B] Amplitude
         data = self._wave.get_padded(
-            data_begin, data_begin + stride * data_nsubsmp, stride
+            data_begin, data_begin + data_nsubsmp, stride
         )
         assert data.size == data_nsubsmp, (data.size, data_nsubsmp)
 
@@ -597,7 +597,7 @@ class CorrelationTrigger(MainTrigger):
 
             if radius is not None:
                 left = max(mid - radius, 0)
-                right = min(mid + radius + 1, Ncorr)
+                right = min(mid + 1, Ncorr)
 
                 corr = corr[left:right]
                 peaks = peaks[left:right]
@@ -627,7 +627,7 @@ class CorrelationTrigger(MainTrigger):
 
         # Find correlation peak.
         peak_offset = find_peak(corr, peaks, trigger_radius)
-        trigger = trigger_begin + stride * (peak_offset)
+        trigger = trigger_begin + (peak_offset)
 
         del data
 
