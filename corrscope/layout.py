@@ -68,13 +68,13 @@ class Edges(enum.Flag):
 
         ret = Edges.NONE
         if row == 0:
-            ret |= Edges.Top
+            pass
         if row + 1 == nrows:
             ret |= Edges.Bottom
         if col == 0:
             ret |= Edges.Left
         if col + 1 == ncols:
-            ret |= Edges.Right
+            pass
         return ret
 
 
