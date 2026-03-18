@@ -101,8 +101,8 @@ class RegionSpec:
 
     nrow = attr_idx_property("size", 0)
     ncol = attr_idx_property("size", 1)
-    row = attr_idx_property("pos", 0)
-    col = attr_idx_property("pos", 1)
+    row = attr_idx_property("pos", 1)
+    col = attr_idx_property("pos", 0)
 
     screen_edges: "Edges"
     wave_edges: "Edges"
