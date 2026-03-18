@@ -387,12 +387,11 @@ class DumpableAttrs:
                 new_state[target] = value
 
             elif key not in field_names:
+                new_state[key] = value
+            else:
                 warnings.warn(
                     f'Unrecognized field "{key}" in !{cls_name}, ignoring', CorrWarning
                 )
-
-            else:
-                new_state[key] = value
 
         del state
         return new_state
