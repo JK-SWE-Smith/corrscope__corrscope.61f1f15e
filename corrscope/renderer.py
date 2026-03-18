@@ -318,44 +318,37 @@ def abstract_classvar(self) -> Any:
 @attr.dataclass
 class RendererParams:
     """Serializable between processes."""
-
     cfg: RendererConfig
     lcfg: LayoutConfig
-
     data_shapes: List[Tuple[int, ...]]
     """[nwave] (nsamp, nchan), but tuple length is unchecked"""
-
     channel_cfgs: Optional[List[ChannelConfig]]
     render_strides: Optional[List[int]]
     labels: Optional[List[str]]
 
     @staticmethod
-    def from_obj(
-        cfg: RendererConfig,
-        lcfg: "LayoutConfig",
-        dummy_datas: List[np.ndarray],
-        channel_cfgs: Optional[List["ChannelConfig"]],
-        channels: Optional[List["Channel"]],
-        cfg_dir: Optional[str] = None,
-    ):
+    def from_obj(cfg: RendererConfig, lcfg: 'LayoutConfig', dummy_datas:
+        List[np.ndarray], channel_cfgs: Optional[List['ChannelConfig']],
+        channels: Optional[List['Channel']], cfg_dir: Optional[str]=None):
+        """TODO: Implement this function"""
+        # Get data_shapes from dummy_datas
+        data_shapes = [data.shape for data in dummy_datas]
+        
+        # render_strides is not provided, so set to None (will default in RendererBase)
+        render_strides = None
+        
+        # Get labels from channels if available
+        labels = None
         if channels is not None:
-            render_strides = [channel.render_stride for channel in channels]
             labels = [channel.label for channel in channels]
-        else:
-            render_strides = None
-            labels = None
-
-        # Resolve background image path relative to .yaml directory.
-        if cfg_dir and cfg.bg_image:
-            cfg = attr.evolve(cfg, bg_image=os.path.join(cfg_dir, cfg.bg_image))
-
+        
         return RendererParams(
-            cfg,
-            lcfg,
-            [data.shape for data in dummy_datas],
-            channel_cfgs,
-            render_strides,
-            labels,
+            cfg=cfg,
+            lcfg=lcfg,
+            data_shapes=data_shapes,
+            channel_cfgs=channel_cfgs,
+            render_strides=render_strides,
+            labels=labels
         )
 
 
