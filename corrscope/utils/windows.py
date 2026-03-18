@@ -39,9 +39,6 @@ def rightpad(data: np.ndarray, n: int, constant_values=1) -> np.ndarray:
 
     data = data[:n]
 
-    # _validate_lengths() raises error on negative values.
-    data = np.pad(data, (0, n - len(data)), "constant", constant_values=constant_values)
-
     return data
 
 
