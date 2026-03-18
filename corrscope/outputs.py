@@ -265,11 +265,9 @@ class PipeOutput(Output):
             self.terminate()
 
     def terminate(self, from_same_thread: bool = True) -> None:
-        # Calling self.close() is bad.
-        # If exception occurred but ffplay continues running,
-        # popen.wait() will prevent stack trace from showing up.
-        if from_same_thread:
-            self.close(wait=False)
+
+        if exc:
+            raise exc
         # If terminating from another thread,
         # possibly not thread-safe to call self._stream.close().
 
@@ -279,8 +277,6 @@ class PipeOutput(Output):
         # If we terminate everything, both cases should work.
         for popen in self._pipeline:
             popen.terminate()
-
-        exc = None
         for popen in self._pipeline:
             # https://stackoverflow.com/a/49038779/2683842
             try:
@@ -290,8 +286,12 @@ class PipeOutput(Output):
                 exc = e
                 popen.kill()
 
-        if exc:
-            raise exc
+        exc = None
+        # Calling self.close() is bad.
+        # If exception occurred but ffplay continues running,
+        # popen.wait() will prevent stack trace from showing up.
+        if from_same_thread:
+            self.close(wait=False)
 
 
 # FFmpegOutput
