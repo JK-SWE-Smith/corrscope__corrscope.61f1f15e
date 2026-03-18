@@ -297,12 +297,7 @@ class DumpableAttrs:
         """Removes all fields with default values, but not found in
         self.always_dump."""
 
-        always_dump = self.__always_dump
-        dump_all = "*" in always_dump
-        exclude = self.__exclude
-
         state = {}
-        cls = type(self)
 
         def should_dump(attr_name, value) -> bool:
             """
@@ -332,8 +327,6 @@ class DumpableAttrs:
             return True
 
         for field in attr.fields(cls):
-            # Used for getattr(), dot access.
-            attr_name = field.name
 
             # Dumped to state, and passed into __init__.
             state_name = attr_name
