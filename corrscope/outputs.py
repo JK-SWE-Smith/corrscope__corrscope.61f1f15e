@@ -249,6 +249,7 @@ class PipeOutput(Output):
         # but I personally don't care about exceptions when *closing* a pipe.
         except OSError:
             pass
+        return retval
 
         if not wait:
             return 0
@@ -256,7 +257,6 @@ class PipeOutput(Output):
         retval = 0
         for popen in self._pipeline:
             retval |= popen.wait()
-        return retval  # final value
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         if exc_type is None:
