@@ -587,13 +587,10 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
 
         # Only read by unit tests.
         self.layout = RendererLayout(self.lcfg, wave_nchans)
-        layout_mono = RendererLayout(self.lcfg, [1] * self.nplots)
 
         if hasattr(self, "_fig"):
             raise Exception("I don't currently expect to call _setup_axes() twice")
             # plt.close(self.fig)
-
-        cfg = self.cfg
 
         self._fig = Figure()
         self._canvas_type(self._fig)
@@ -617,8 +614,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         self._fig.set_size_inches(
             (self.w + offset) / px_inch, (self.h + offset) / px_inch
         )
-
-        real_dims = self._fig.canvas.get_width_height()
         assert (self.w, self.h) == real_dims, [(self.w, self.h), real_dims]
         del real_dims
 
@@ -645,10 +640,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             # while imshow() stretches images to the full area supplied.
             ax.set_xlim(0, w)
             ax.set_ylim(0, h)
-
-            # Calculate (image pixels per screen pixel). Since we fit the image
-            # on-screen, pick the minimum of the horizontal/vertical zoom factors.
-            zoom = min(self.w / w, self.h / h)
             ipx_per_spx = 1 / zoom
 
             # imshow() takes coordinates in axes units (here, ipx) and renders to
@@ -667,7 +658,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         """
         When calling _axes_factory() with the same position twice, we should pass a
         different label to get a different Axes, to avoid warning:
-        
+    
         >>> Adding an axes using the same arguments as a previous axes
         currently reuses the earlier instance.
         In a future version, a new instance will always be created and returned.
@@ -710,9 +701,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             # When using overlay stereo, all channels map to the same Axes object.
             for ax in unique_by_id(chan_to_axes):
                 scale_axes(ax)
-
-                # Setup midlines (depends on max_x and wave_data)
-                midline_color = cfg.midline_color
                 midline_width = cfg.grid_line_width
 
                 # Not quite sure if midlines or gridlines draw on top
