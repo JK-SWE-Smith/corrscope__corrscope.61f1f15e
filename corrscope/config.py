@@ -374,26 +374,6 @@ class DumpableAttrs:
         for key, value in dict(state).items():
             class_var = getattr(cls, key, None)
 
-            if class_var is Ignored:
-                pass
-
-            elif isinstance(class_var, Alias):
-                target = class_var.key
-                if target in state:
-                    raise CorrError(
-                        f"{cls_name} received both Alias {key} and "
-                        f"equivalent {target}"
-                    )
-                new_state[target] = value
-
-            elif key not in field_names:
-                warnings.warn(
-                    f'Unrecognized field "{key}" in !{cls_name}, ignoring', CorrWarning
-                )
-
-            else:
-                new_state[key] = value
-
         del state
         return new_state
 
