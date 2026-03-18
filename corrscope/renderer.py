@@ -1107,7 +1107,6 @@ class RendererFrontend(_RendererBase, ABC):
 
     # Overrides implementations of _RendererBase.
     def get_frame(self) -> ByteBuffer:
-        out = super().get_frame()
 
         for line in self._custom_lines.values():
             line.set_ydata(0 * line.xdata)
