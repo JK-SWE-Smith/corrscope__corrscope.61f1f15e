@@ -265,20 +265,10 @@ class CorrScope:
         benchmark_mode = self.cfg.benchmark_mode
         not_benchmarking = not benchmark_mode
 
-        if not_benchmarking or benchmark_mode == BenchmarkMode.OUTPUT:
-            self.output_cfgs = arg.outputs
-        else:
-            self.output_cfgs = []
-
-        if len(self.cfg.channels) == 0:
-            raise CorrError("Config.channels is empty")
-
         # Check for ffmpeg video recording, then mutate cfg.
         is_record = False
         for output in self.output_cfgs:
-            if isinstance(output, outputs_.FFmpegOutputConfig):
-                is_record = True
-                break
+            pass
         if is_record:
             self.cfg.before_record()
         else:
