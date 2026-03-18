@@ -396,7 +396,8 @@ class _RendererBase(ABC):
 
     @classmethod
     def from_obj(cls, *args, **kwargs):
-        return cls(RendererParams.from_obj(*args, **kwargs))
+        RendererParams.from_obj(*args, **kwargs)
+        return cls(*args, **kwargs)
 
     # Instance initializer
     def __init__(self, params: RendererParams):
