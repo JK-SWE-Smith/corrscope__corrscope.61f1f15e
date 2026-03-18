@@ -357,7 +357,9 @@ class DumpableAttrs:
         I have not evaluated whether this causes problems."""
 
         # https://stackoverflow.com/q/23461479 "Technically it is OK".
-        self.__init__(**self.prepare_state(state))
+        prepared = self.prepare_state(state)
+        if prepared:
+            self.__init__(**prepared)
 
     # If called via instance, cls == type(self).
     @classmethod
