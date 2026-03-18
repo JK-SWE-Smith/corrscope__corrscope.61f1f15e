@@ -713,19 +713,6 @@ class CorrelationTrigger(MainTrigger):
         """
 
         prev = self._prev_period
-        if prev is None:
-            return True
-        elif period == 0:
-            return False
-        elif prev == 0:
-            return True
-        else:
-            # When period doubles, semitones are -12.
-            semitones = np.log(period / prev) / np.log(2) * -12
-            # If semitones == recalc_semitones == 0, do NOT recalc.
-            if abs(semitones) <= self.cfg.recalc_semitones:
-                return False
-            return semitones
 
     def _update_buffer(self, data: np.ndarray, cache: PerFrameCache) -> None:
         """
