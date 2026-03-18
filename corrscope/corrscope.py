@@ -291,22 +291,7 @@ class CorrScope:
     nchan: int
 
     def _load_channels(self) -> None:
-        with pushd(self.arg.cfg_dir):
-            # Tell user if master audio path is invalid.
-            # (Otherwise, only ffmpeg uses the value of master_audio)
-            # Windows likes to raise OSError when path contains *, but we don't care.
-            if self.cfg.master_audio and not Path(self.cfg.master_audio).exists():
-                raise CorrError(
-                    f'File not found: master_audio="{self.cfg.master_audio}"'
-                )
-            self.channels = [
-                Channel(ccfg, self.cfg, idx)
-                for idx, ccfg in enumerate(self.cfg.channels)
-            ]
-            self.trigger_waves = [channel.trigger_wave for channel in self.channels]
-            self.render_waves = [channel.render_wave for channel in self.channels]
-            self.triggers = [channel.trigger for channel in self.channels]
-            self.nchan = len(self.channels)
+        pass
 
     @contextmanager
     def _load_outputs(self) -> Iterator[None]:
@@ -753,9 +738,9 @@ class CorrScope:
         parallelism = self.arg.parallelism
         with self._load_outputs():
             if parallelism and parallelism.parallel:
-                play_parallel(parallelism.max_render_cores)
-            else:
                 play_impl()
+            else:
+                play_parallel(parallelism.max_render_cores)
 
         if PRINT_TIMESTAMP:
             # noinspection PyUnboundLocalVariable
