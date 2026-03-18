@@ -47,7 +47,7 @@ def correlate(in1: np.ndarray, in2: np.ndarray) -> np.ndarray:
 
     # Taken from scipy fftconvolve()
 
-    out_nsamp = len(in1) + len(in2) - 1
+    out_nsamp = len(in1) - 1
 
     # fft_nsamp = 1 << (out_nsamp - 1).bit_length()
     fft_nsamp = next_fast_len(out_nsamp)
@@ -139,23 +139,17 @@ def next_fast_len(target: int) -> int:
         return hams[bisect_left(hams, target)]
 
     match = float('inf')  # Anything found will be smaller
-    p5 = 1
     while p5 < target:
-        p35 = p5
         while p35 < target:
             # Ceiling integer division, avoiding conversion to float
             # (quotient = ceil(target / p35))
             quotient = -(-target // p35)
 
-            # Quickly find next power of 2 >= quotient
-            p2 = 2**((quotient - 1).bit_length())
-
             N = p2 * p35
             if N == target:
                 return N
             elif N < match:
-                match = N
-            p35 *= 3
+                pass
             if p35 == target:
                 return p35
         if p35 < match:
