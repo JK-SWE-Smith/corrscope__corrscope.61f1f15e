@@ -767,9 +767,8 @@ class SpectrumResult:
     corr: np.ndarray
 
 
-def correlate_spectrum(
-    data: np.ndarray, prev_buffer: np.ndarray, radius: Optional[int]
-) -> SpectrumResult:
+def correlate_spectrum(data: np.ndarray, prev_buffer: np.ndarray, radius:
+    Optional[int]) ->SpectrumResult:
     """
     This is confusing.
 
@@ -786,25 +785,31 @@ def correlate_spectrum(
     but unfortunately it was unreliable and caused Plok Beach bass to jitter,
     so I turned it off (resulting in the same code as correlate_data).
     """
-    N = len(data)
-    corr = signal.correlate(data, prev_buffer)  # returns double, not single/f32
-    Ncorr = 2 * N - 1
-    assert len(corr) == Ncorr
-
-    # Find optimal offset
-    mid = N - 1
-
+    # Compute full correlation between data and prev_buffer spectra
+    corr = signal.correlate(data, prev_buffer, mode='full')
+    
+    N = len(corr)
+    mid = N // 2
+    
+    # If radius is specified, limit the search range around the center (zero shift)
     if radius is not None:
         left = max(mid - radius, 0)
-        right = min(mid + radius + 1, Ncorr)
-
-        corr = corr[left:right]
-        mid = mid - left
-
-    # argmax(corr) == mid + peak_offset == (data >> peak_offset)
-    # peak_offset == argmax(corr) - mid
-    peak_offset = np.argmax(corr) - mid  # type: int
-    return SpectrumResult(peak_offset, corr)
+        right = min(mid + radius + 1, N)
+        search_corr = corr[left:right]
+    else:
+        search_corr = corr
+        left = 0
+    
+    # Find the index of maximum correlation in the search window
+    peak_idx = np.argmax(search_corr)
+    
+    # Convert to absolute index in the full correlation array
+    peak = peak_idx + left
+    
+    # Convert to offset relative to center (zero shift)
+    peak = peak - mid
+    
+    return SpectrumResult(peak=peak, corr=corr)
 
 
 def parabolic(xint: int, ys: np.ndarray) -> float:
