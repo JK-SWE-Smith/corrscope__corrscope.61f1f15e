@@ -447,14 +447,6 @@ def _read_data_chunk(fid, format_tag, channels, bit_depth, is_big_endian,
         else:
             raise ValueError("Unsupported bit depth: the WAV file "
                              f"has {bit_depth}-bit integer data.")
-    elif format_tag == WAVE_FORMAT.IEEE_FLOAT:
-        if bit_depth in {32, 64}:
-            dtype = f'{fmt}f{bytes_per_sample}'
-        else:
-            raise ValueError("Unsupported bit depth: the WAV file "
-                             f"has {bit_depth}-bit floating-point data.")
-    else:
-        _raise_bad_format(format_tag)
 
     start = fid.tell()
     if not mmap:
@@ -470,10 +462,6 @@ def _read_data_chunk(fid, format_tag, channels, bit_depth, is_big_endian,
             dt = f'{fmt}i4' if bytes_per_sample == 3 else f'{fmt}i8'
             a = numpy.zeros((len(data) // bytes_per_sample, numpy.dtype(dt).itemsize),
                             dtype='V1')
-            if is_big_endian:
-                a[:, :bytes_per_sample] = data.reshape((-1, bytes_per_sample))
-            else:
-                a[:, -bytes_per_sample:] = data.reshape((-1, bytes_per_sample))
             data = a.view(dt).reshape(a.shape[:-1])
     else:
         if bytes_per_sample in {1, 2, 4, 8}:
@@ -485,9 +473,6 @@ def _read_data_chunk(fid, format_tag, channels, bit_depth, is_big_endian,
             raise ValueError(f"{bytes_per_sample * 8}-bit WAV is not supported.")
 
     _handle_pad_byte(fid, size)
-
-    if channels > 1:
-        data = data.reshape(-1, channels)
     return data
 
 
@@ -645,64 +630,6 @@ def read(filename: str, mmap: bool = False) -> Tuple[int, numpy.ndarray]:
         mmap = False
     else:
         fid = open(filename, 'rb')
-
-    try:
-        file_size, is_big_endian = _read_riff_chunk(fid)
-        fmt_chunk_received = False
-        data_chunk_received = False
-        while fid.tell() < file_size:
-            # read the next chunk
-            chunk_id = fid.read(4)
-
-            if not chunk_id:
-                if data_chunk_received:
-                    # End of file but data successfully read
-                    warnings.warn(
-                        "Reached EOF prematurely; finished at {:d} bytes, "
-                        "expected {:d} bytes from header."
-                        .format(fid.tell(), file_size),
-                        WavFileWarning, stacklevel=2)
-                    break
-                else:
-                    raise ValueError("Unexpected end of file.")
-            elif len(chunk_id) < 4:
-                msg = f"Incomplete chunk ID: {repr(chunk_id)}"
-                # If we have the data, ignore the broken chunk
-                if fmt_chunk_received and data_chunk_received:
-                    warnings.warn(msg + ", ignoring it.", WavFileWarning,
-                                  stacklevel=2)
-                else:
-                    raise ValueError(msg)
-
-            if chunk_id == b'fmt ':
-                fmt_chunk_received = True
-                fmt_chunk = _read_fmt_chunk(fid, is_big_endian)
-                format_tag, channels, fs = fmt_chunk[1:4]
-                bit_depth = fmt_chunk[6]
-                block_align = fmt_chunk[5]
-            elif chunk_id == b'fact':
-                _skip_unknown_chunk(fid, is_big_endian)
-            elif chunk_id == b'data':
-                data_chunk_received = True
-                if not fmt_chunk_received:
-                    raise ValueError("No fmt chunk before data")
-                data = _read_data_chunk(fid, format_tag, channels, bit_depth,
-                                        is_big_endian, block_align, mmap)
-            elif chunk_id == b'LIST':
-                # Someday this could be handled properly but for now skip it
-                _skip_unknown_chunk(fid, is_big_endian)
-            elif chunk_id in {b'JUNK', b'Fake'}:
-                # Skip alignment chunks without warning
-                _skip_unknown_chunk(fid, is_big_endian)
-            else:
-                warnings.warn("Chunk (non-data) not understood, skipping it.",
-                              WavFileWarning, stacklevel=2)
-                _skip_unknown_chunk(fid, is_big_endian)
-    finally:
-        if not hasattr(filename, 'read'):
-            fid.close()
-        else:
-            fid.seek(0)
 
     return fs, data
 
