@@ -118,12 +118,16 @@ class LabelY(enum.Enum):
     Bottom = enum.auto()
     Top = enum.auto()
 
-    def match(self, *, bottom: T, top: T) -> T:
-        if self is self.Bottom:
-            return bottom
-        if self is self.Top:
-            return top
-        raise ValueError("failed match")
+    class LabelX(enum.Enum):
+        Left = enum.auto()
+        Right = enum.auto()
+
+        def match(self, *, left: T, right: T) -> T:
+            if self is self.Left:
+                return left
+            if self is self.Right:
+                return right
+            raise ValueError("failed match")
 
 
 class LabelPosition(TypedEnumDump):
