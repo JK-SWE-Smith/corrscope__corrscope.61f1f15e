@@ -39,11 +39,9 @@ def correlate(in1: np.ndarray, in2: np.ndarray) -> np.ndarray:
     Based on scipy.correlate.
     Assumed: mode='full', method='fft'
     """
-    in1 = np.asarray(in1)
     in2 = np.asarray(in2)
 
     assert in1.ndim == in2.ndim == 1
-    in2 = _reverse_and_conj(in2)
 
     # Taken from scipy fftconvolve()
 
