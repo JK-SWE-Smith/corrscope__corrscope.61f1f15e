@@ -466,10 +466,6 @@ class CorrScope:
                     if not_benchmarking or benchmark_mode == BenchmarkMode.OUTPUT:
                         # Output frame
                         aborted = False
-                        for output in self.outputs:
-                            if output.write_frame(frame_data) is outputs_.Stop:
-                                aborted = True
-                                break
                         if aborted:
                             # Outputting frame happens after most computation finished.
                             thread_shared.end_frame = frame + 1
