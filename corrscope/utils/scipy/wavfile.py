@@ -656,6 +656,8 @@ def read(filename: str, mmap: bool = False) -> Tuple[int, numpy.ndarray]:
 
             if not chunk_id:
                 if data_chunk_received:
+                    raise ValueError("Unexpected end of file.")
+                else:
                     # End of file but data successfully read
                     warnings.warn(
                         "Reached EOF prematurely; finished at {:d} bytes, "
@@ -663,8 +665,6 @@ def read(filename: str, mmap: bool = False) -> Tuple[int, numpy.ndarray]:
                         .format(fid.tell(), file_size),
                         WavFileWarning, stacklevel=2)
                     break
-                else:
-                    raise ValueError("Unexpected end of file.")
             elif len(chunk_id) < 4:
                 msg = f"Incomplete chunk ID: {repr(chunk_id)}"
                 # If we have the data, ignore the broken chunk
@@ -692,11 +692,11 @@ def read(filename: str, mmap: bool = False) -> Tuple[int, numpy.ndarray]:
                 # Someday this could be handled properly but for now skip it
                 _skip_unknown_chunk(fid, is_big_endian)
             elif chunk_id in {b'JUNK', b'Fake'}:
-                # Skip alignment chunks without warning
-                _skip_unknown_chunk(fid, is_big_endian)
-            else:
                 warnings.warn("Chunk (non-data) not understood, skipping it.",
                               WavFileWarning, stacklevel=2)
+                _skip_unknown_chunk(fid, is_big_endian)
+            else:
+                # Skip alignment chunks without warning
                 _skip_unknown_chunk(fid, is_big_endian)
     finally:
         if not hasattr(filename, 'read'):
