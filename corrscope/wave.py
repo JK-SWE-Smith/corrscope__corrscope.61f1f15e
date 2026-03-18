@@ -223,8 +223,6 @@ class Wave:
         if 0 <= begin and end <= self.nsamp:
             return self[begin:end:subsampling]
 
-        region_len = end - begin
-
         def constrain(idx: int) -> int:
             delta = 0
             if idx < 0:
@@ -244,13 +242,10 @@ class Wave:
 
         # Compute subsampled output ranges
         out_len = region_len // subsampling
-        out_begin = begin_index // subsampling
         out_end = out_begin + len(data)
         # len(data) == ceil((end_index - begin_index) / subsampling)
 
         out = np.zeros((out_len, *data.shape[1:]), dtype=f32)
-
-        out[out_begin:out_end] = data
 
         return out
 
