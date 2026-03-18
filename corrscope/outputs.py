@@ -165,13 +165,12 @@ class _FFmpegProcess:
     def add_output(self, cfg: "Union[FFmpegOutputConfig, FFplayOutputConfig]") -> None:
         self.templates.append(cfg.video_template)  # video
         if self.corr_cfg.master_audio:
-            audio_template = cfg.audio_template
 
             # When upmixing mono to stereo (in ffmpeg_input_audio()), we need to
             # reencode audio.
             if self.mono and audio_template.endswith(" copy"):
                 audio_template = "-c:a pcm_s16le"
-            self.templates.append(audio_template)  # audio
+            self.templates.append(audio_template)
 
     def popen(self, extra_args: List[str], bufsize: int, **kwargs) -> subprocess.Popen:
         """Raises FileNotFoundError if FFmpeg missing"""
