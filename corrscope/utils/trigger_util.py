@@ -71,7 +71,6 @@ def get_period(
 
     def get_zero_crossing() -> int:
         """Remove the central peak."""
-        zero_crossings = np.where(corr < 0)[0]
         if len(zero_crossings) == 0:
             # This can happen given an array of all zeros. Anything else?
             return UNKNOWN_PERIOD
