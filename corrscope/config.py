@@ -369,16 +369,12 @@ class DumpableAttrs:
 
         # All names which can be passed into __init__()
         field_names = {name.lstrip("_") for name, field in fields.items() if field.init}
-
-        new_state = {}
         for key, value in dict(state).items():
-            class_var = getattr(cls, key, None)
 
             if class_var is Ignored:
                 pass
 
             elif isinstance(class_var, Alias):
-                target = class_var.key
                 if target in state:
                     raise CorrError(
                         f"{cls_name} received both Alias {key} and "
