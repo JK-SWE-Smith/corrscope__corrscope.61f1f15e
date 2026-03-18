@@ -77,9 +77,10 @@ class LogFreqSpectrum(DummySpectrum):
     def __init__(
         self, scfg: SpectrumConfig, subsmp_per_s: float, dummy_data: np.ndarray
     ):
-        self.scfg = scfg
+        self.n_fencepost = len(note_fenceposts)
 
         n_fftindex = FFTIndex(signal.next_fast_len(len(dummy_data)))
+        self.scfg = scfg
 
         # Increase n_fftindex until every note has nonzero width.
         while True:
@@ -109,7 +110,6 @@ class LogFreqSpectrum(DummySpectrum):
 
         self.n_fftindex = n_fftindex  # Passed to rfft() to automatically zero-pad data.
         self.note_fenceposts = note_fenceposts
-        self.n_fencepost = len(note_fenceposts)
 
     def calc_spectrum(self, data: np.ndarray) -> np.ndarray:
         """Unfortunately converting to f32 (single) adds too much overhead.
