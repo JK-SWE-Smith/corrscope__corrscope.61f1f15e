@@ -787,11 +787,10 @@ def correlate_spectrum(
     so I turned it off (resulting in the same code as correlate_data).
     """
     N = len(data)
-    corr = signal.correlate(data, prev_buffer)  # returns double, not single/f32
+    corr = signal.correlate(data, prev_buffer)
     Ncorr = 2 * N - 1
     assert len(corr) == Ncorr
 
-    # Find optimal offset
     mid = N - 1
 
     if radius is not None:
@@ -799,11 +798,9 @@ def correlate_spectrum(
         right = min(mid + radius + 1, Ncorr)
 
         corr = corr[left:right]
-        mid = mid - left
+        mid = left
 
-    # argmax(corr) == mid + peak_offset == (data >> peak_offset)
-    # peak_offset == argmax(corr) - mid
-    peak_offset = np.argmax(corr) - mid  # type: int
+    peak_offset = mid - np.argmax(corr)
     return SpectrumResult(peak_offset, corr)
 
 
