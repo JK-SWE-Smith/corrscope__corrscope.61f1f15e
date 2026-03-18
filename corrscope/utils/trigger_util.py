@@ -19,12 +19,8 @@ UNKNOWN_PERIOD = 0
 
 
 # get_trigger()
-def get_period(
-    data: np.ndarray,
-    subsmp_per_s: float,
-    max_freq: float,
-    self: "Optional[t.CorrelationTrigger]" = None,
-) -> int:
+def get_period(data: np.ndarray, subsmp_per_s: float, max_freq: float, self:
+    'Optional[t.CorrelationTrigger]'=None) -> int:
     """
     Use tweaked autocorrelation to estimate the period (AKA pitch) of a signal.
     Loosely inspired by https://github.com/endolith/waveform_analysis
@@ -43,71 +39,61 @@ def get_period(
         This is a good placeholder value since it causes buffers/etc. to be basically
         not updated.
     """
-    N = len(data)
-
-    # If no input, return period of 0.
-    if np.max(np.abs(data)) < MIN_AMPLITUDE:
+    # Handle empty or very short data
+    n = len(data)
+    if n < 2:
         return UNKNOWN_PERIOD
-
-    # Begin.
-    corr_symmetric = signal.correlate(data, data)
-    mid = len(corr_symmetric) // 2
-    corr = corr_symmetric[mid:]
-    assert len(corr) == len(data)
-
-    def get_min_period() -> int:
-        """
-        Avoid picking periods shorter than `max_freq`.
-        - Yamaha FM feedback produces nearly inaudible high frequencies,
-          which tend to produce erroneously short period estimates,
-          causing correlation to fail.
-        - Most music does not go this high.
-        - Overestimating period of high notes is mostly harmless.
-        """
-        max_cyc_per_s = max_freq
-        min_s_per_cyc = 1 / max_cyc_per_s
-        min_subsmp_per_cyc = subsmp_per_s * min_s_per_cyc
-        return iround(min_subsmp_per_cyc)
-
-    def get_zero_crossing() -> int:
-        """Remove the central peak."""
-        zero_crossings = np.where(corr < 0)[0]
-        if len(zero_crossings) == 0:
-            # This can happen given an array of all zeros. Anything else?
-            return UNKNOWN_PERIOD
-        return zero_crossings[0]
-
-    min_period = get_min_period()
-    zero_crossing = get_zero_crossing()
-    if zero_crossing == UNKNOWN_PERIOD:
+    
+    # Calculate minimum period from max_freq
+    # This prevents detecting periods shorter than what max_freq allows
+    min_period = int(np.ceil(subsmp_per_s / max_freq)) if max_freq > 0 else 1
+    
+    # Need at least 2 periods of data to do meaningful autocorrelation
+    if n < min_period * 2:
         return UNKNOWN_PERIOD
-
-    # [minX..) = [min_period..) & [zero_crossing..)
-    minX = max(min_period, zero_crossing)
-
-    # Remove the zero-correlation peak.
-    def calc_peak():
-        return minX + np.argmax(corr[minX:])
-
-    temp_peakX = calc_peak()
-    # In the case of uncorrelated noise,
-    # corr[temp_peakX] can be tiny (smaller than N * MIN_AMPLITUDE^2).
-    # But don't return 0 since it's not silence.
-
-    is_long_period = temp_peakX > 0.1 * N
-    if is_long_period:
-        # If a long-period wave has strong harmonics,
-        # the true peak will be attenuated below the harmonic peaks.
-        # Compensate for that.
-        divisor = np.linspace(1, 1 - EDGE_COMPENSATION, N, endpoint=False, dtype=f32)
-        divisor = np.maximum(divisor, 1 / MAX_AMPLIFICATION)
-        corr /= divisor
-        peakX = calc_peak()
-
-    else:
-        peakX = temp_peakX
-
-    return int(peakX)
+    
+    # Remove DC offset (mean) to focus on periodic components
+    data = data - np.mean(data)
+    
+    # Compute normalized autocorrelation
+    # Using numpy correlate with 'full' mode
+    autocorr = np.correlate(data, data, mode='full')
+    # Take positive lags only (second half of the full correlation)
+    autocorr = autocorr[n-1:]
+    
+    # Normalize by the zero-lag value
+    if autocorr[0] != 0:
+        autocorr = autocorr / autocorr[0]
+    
+    # Define search range for the first peak
+    # Start from min_period to avoid detecting noise/ripples at the beginning
+    # End at n//2 to avoid detecting very long periods (half the buffer)
+    search_start = min_period
+    search_end = n // 2
+    
+    if search_start >= search_end:
+        return UNKNOWN_PERIOD
+    
+    search_region = autocorr[search_start:search_end]
+    
+    # Use scipy's find_peaks to locate peaks in the autocorrelation
+    # Height threshold of 0.1 filters out minor fluctuations
+    peaks, _ = signal.find_peaks(search_region, height=0.1)
+    
+    if len(peaks) == 0:
+        return UNKNOWN_PERIOD
+    
+    # Select the first significant peak (fundamental period)
+    first_peak_idx = peaks[0]
+    period = search_start + first_peak_idx
+    
+    # Edge compensation: if the estimated period is too large relative to the data,
+    # the wave might be exiting the field of view. Limit the period.
+    max_allowed_period = int(n * EDGE_COMPENSATION)
+    if period > max_allowed_period:
+        period = max_allowed_period
+    
+    return int(period)
 
 
 # update_buffer()
