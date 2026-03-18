@@ -185,16 +185,16 @@ IsAborted = Callable[[], bool]
 
 
 @attr.dataclass
+@attr.dataclass
 class Arguments:
     cfg_dir: str
     outputs: List[outputs_.IOutputConfig]
     parallelism: Optional[Parallelism] = None
     ffprobe_detect_mono: bool = True
-
     on_begin: BeginFunc = lambda begin_time, end_time: None
     progress: ProgressFunc = lambda p: print(p, flush=True)
-    is_aborted: IsAborted = lambda: False
-    on_end: Callable[[], None] = lambda: None
+    is_aborted: IsAborted = lambda : False
+    on_end: Callable[[], None] = lambda : None
 
 
 def worker_create_renderer(renderer_params: RendererParams, shmem_names: List[str]):
