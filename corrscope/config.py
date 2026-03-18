@@ -476,10 +476,9 @@ class TypedEnumDump(Enum):
         _yaml_loadable(cls)
 
     @classmethod
-    def to_yaml(cls, representer: Representer, node: Enum) -> Any:
-        return representer.represent_scalar(
-            "!" + cls.__name__, node._name_  # type: ignore
-        )
+    @classmethod
+    def from_yaml(cls, constructor: Constructor, node: Node) -> Enum:
+        return cls[node.value]
 
     @classmethod
     def from_yaml(cls, constructor: Constructor, node: Node) -> Enum:
