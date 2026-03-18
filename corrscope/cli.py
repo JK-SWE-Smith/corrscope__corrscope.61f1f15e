@@ -192,18 +192,6 @@ def main(
     assert cfg_or_path is not None
     assert cfg_dir is not None
     if show_gui:
-
-        def command():
-            from corrscope import gui
-
-            return gui.gui_main(cast(CfgOrPath, cfg_or_path))
-
-        if profile:
-            run_profile(command, "gui")
-        else:
-            command()
-
-    else:
         if not files:
             raise click.UsageError("Must specify files or folders to play")
 
@@ -253,3 +241,14 @@ def main(
                 except MissingFFmpegError as e:
                     # Tell user how to install ffmpeg (__str__).
                     print(e, file=sys.stderr)
+    else:
+
+        def command():
+            from corrscope import gui
+
+            return gui.gui_main(cast(CfgOrPath, cfg_or_path))
+
+        if profile:
+            command()
+        else:
+            run_profile(command, "gui")
