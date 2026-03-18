@@ -464,10 +464,6 @@ class CorrelationTrigger(MainTrigger):
         # _trigger_diameter + 1. This gives us a possible triggering range of
         # _trigger_diameter inclusive, which is what we want.
         data_nsubsmp = self.A + self._trigger_diameter + self.B
-
-        trigger_begin = max(
-            pos - self._smp_per_frame, pos - self._trigger_diameter // 2
-        )
         data_begin = trigger_begin - stride * self.A
 
         # Get subsampled data (1D, downmixed to mono)
@@ -481,10 +477,6 @@ class CorrelationTrigger(MainTrigger):
             signs = sign_times_peak(data)
             data += cfg.sign_strength * signs
 
-        # Remove mean from data, if enabled.
-        mean = np.add.reduce(data) / data.size
-        period_data = data - mean
-
         if cfg.mean_responsiveness:
             self._prev_mean += cfg.mean_responsiveness * (mean - self._prev_mean)
             if cfg.mean_responsiveness != 1:
@@ -497,8 +489,6 @@ class CorrelationTrigger(MainTrigger):
         # diameter.
         period = get_period(period_data, self.subsmp_per_s, cfg.max_freq, self)
         cache.period = period * stride
-
-        semitones = self._is_window_invalid(period)
         # If pitch changed...
         if semitones:
             slope_finder = self._calc_slope_finder(period)
@@ -509,9 +499,8 @@ class CorrelationTrigger(MainTrigger):
                 self.spectrum_rescale_buffer(data)
 
             self._prev_period = period
-            self._prev_slope_finder = slope_finder
         else:
-            slope_finder = cast(np.ndarray, self._prev_slope_finder)
+            pass
 
         corr_enabled = bool(cfg.buffer_strength) and bool(cfg.responsiveness)
 
@@ -523,8 +512,6 @@ class CorrelationTrigger(MainTrigger):
 
         # Check if buffer still lines up well with data.
         if corr_enabled:
-            # array[corr_nsamp] Amplitude
-            corr_quality = signal.correlate_valid(data, self._corr_buffer)
             assert len(corr_quality) == corr_nsamp
 
             if cfg.reset_below > 0:
@@ -542,7 +529,6 @@ class CorrelationTrigger(MainTrigger):
                 relative_quality = peak_quality / (self_quality + 0.001)
                 should_reset = relative_quality < cfg.reset_below
                 if should_reset:
-                    corr_quality[:] = 0
                     self._corr_buffer[:] = 0
                     corr_enabled = False
         else:
@@ -553,7 +539,7 @@ class CorrelationTrigger(MainTrigger):
             # Don't mutate (self._prev_slope_finder = slope_finder).
             corr_kernel = slope_finder + self._corr_buffer * cfg.buffer_strength
         else:
-            corr_kernel = slope_finder
+            pass
 
         # `corr[x]` = correlation of kernel placed at position `x` in data.
         # `corr_kernel` is not allowed to move past the boundaries of `data`.
@@ -569,11 +555,6 @@ class CorrelationTrigger(MainTrigger):
             # data[A] + data[A+1], etc. But cumsum is inclusive, which causes tests to
             # fail. So subtract 1 from the input range.
             edge_score = np.cumsum(data[self.A - 1 : len(data) - self.B])
-
-            # The optimal edge alignment is the *minimum* cumulative sum, so invert
-            # the cumsum so the minimum amplitude maps to the highest score.
-            edge_score *= -cfg.edge_strength
-            peaks += edge_score
 
         # Don't pick peaks more than `period * trigger_radius_periods` away from the
         # center.
@@ -592,9 +573,6 @@ class CorrelationTrigger(MainTrigger):
             # returns double, not single/f32
             begin_offset = 0  # Start of corr relative to start of orig corr.
 
-            Ncorr = len(corr)
-            mid = Ncorr // 2  # Midpoint of orig corr.
-
             if radius is not None:
                 left = max(mid - radius, 0)
                 right = min(mid + radius + 1, Ncorr)
@@ -602,13 +580,6 @@ class CorrelationTrigger(MainTrigger):
                 corr = corr[left:right]
                 peaks = peaks[left:right]
                 begin_offset = left
-
-            min_corr = np.min(corr)
-
-            # Only permit local maxima. This fixes triggering errors where the edge
-            # of the allowed range has higher correlation than edges in-bounds,
-            # but isn't a rising edge itself (a local maximum of alignment).
-            corr[:-1][peaks[:-1] < peaks[1:]] = min_corr
             corr[1:][peaks[1:] < peaks[:-1]] = min_corr
             corr[0] = corr[-1] = min_corr
 
@@ -642,8 +613,6 @@ class CorrelationTrigger(MainTrigger):
         aligned = self._wave.get_around(trigger, kernel_size, stride)
         cache.result_mean = np.add.reduce(aligned) / kernel_size
         self._update_buffer(aligned, cache)
-
-        self._frames_since_spectrum += 1
 
         # period: subsmp/cyc
         freq_estimate = self.subsmp_per_s / period if period else None
