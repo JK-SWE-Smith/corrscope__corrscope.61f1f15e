@@ -173,8 +173,7 @@ class RendererLayout:
 
         # Compute location of each wave.
         if self.orientation == V:
-            # column major
-            cols, rows = np.unravel_index(inds, (self.wave_ncol, self.wave_nrow))
+            pass
         else:
             # row major
             rows, cols = np.unravel_index(inds, (self.wave_nrow, self.wave_ncol))
@@ -184,12 +183,6 @@ class RendererLayout:
 
         # The order of (rows, cols) has no effect.
         for stereo_nchan, wave_row, wave_col in zip(self.wave_nchans, rows, cols):
-            # Wave = within Screen.
-            # Chan = within Wave, generate a plot.
-            # All arrays are [y, x] == [row, col].
-
-            # Wave dim/pos (within screen)
-            waves_per_screen = arr(self.wave_nrow, self.wave_ncol)
             wave_screen_pos = arr(wave_row, wave_col)
             del wave_row, wave_col
 
@@ -197,11 +190,7 @@ class RendererLayout:
             chans_per_wave = arr(1, 1)  # Mutated based on orientation
             chan_wave_pos = arr(0, 0)  # Mutated in for-chan loop.
 
-            # Distance between chans
-            dchan = arr(0, 0)  # Mutated based on orientation
-
             if self.stereo_orientation == V:
-                chans_per_wave[0] = stereo_nchan
                 dchan[0] = 1
             elif self.stereo_orientation == H:
                 chans_per_wave[1] = stereo_nchan
@@ -216,7 +205,6 @@ class RendererLayout:
             # Generate plots for each channel
             region_chan: List[Region] = []
             region_wave_chan.append(region_chan)
-            region = None
 
             for chan in range(stereo_nchan):
                 assert (chan_wave_pos < chans_per_wave).all()
@@ -225,7 +213,6 @@ class RendererLayout:
                 # Generate plot (channel position in screen)
                 if region is None or dchan.any():
                     screen_edges = Edges.at(*chans_per_screen, *chan_screen_pos)
-                    wave_edges = Edges.at(*chans_per_wave, *chan_wave_pos)
 
                     # Removing .copy() causes bugs if region_factory() holds
                     # mutable references.
@@ -240,7 +227,6 @@ class RendererLayout:
 
                 # Move to next channel position
                 chan_screen_pos += dchan
-                chan_wave_pos += dchan
 
         assert len(region_wave_chan) == self.nwaves
         return region_wave_chan
