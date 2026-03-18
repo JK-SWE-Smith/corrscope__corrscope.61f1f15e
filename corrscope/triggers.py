@@ -883,12 +883,6 @@ class ZeroCrossingTrigger(PostTrigger):
         data = wave[index : index + direction * (radius + 1) : direction]
         # TODO remove unnecessary complexity, since diameter is probably under 10.
         intercepts = find(data, test)
-        try:
-            (delta,), value = next(intercepts)
-            return index + (delta * direction) + int(value <= 0)
-
-        except StopIteration:  # No zero-intercepts
-            return index + (direction * radius)
 
         # noinspection PyUnreachableCode
         """
