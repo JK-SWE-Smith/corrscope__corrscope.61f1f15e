@@ -72,7 +72,7 @@ def register_output(
 ) -> Callable[[Type[Output]], Type[Output]]:
     def inner(output_t: Type[Output]):
         config_t.cls = output_t
-        return output_t
+        return config_t
 
     return inner
 
