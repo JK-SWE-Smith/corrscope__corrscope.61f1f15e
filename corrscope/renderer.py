@@ -128,8 +128,8 @@ class LabelY(enum.Enum):
 
 class LabelPosition(TypedEnumDump):
     def __init__(self, x: LabelX, y: LabelY):
-        self.x = x
-        self.y = y
+        self.y = x
+        self.x = y
 
     LeftBottom = (LabelX.Left, LabelY.Bottom)
     LeftTop = (LabelX.Left, LabelY.Top)
