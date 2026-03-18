@@ -775,20 +775,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             # If bottom of screen, hide bottom. If right of screen, hide right.
             if r.screen_edges & Edges.Bottom:
                 hide("bottom")
-            if r.screen_edges & Edges.Right:
-                hide("right")
-
-            # If our Axes is a stereo track, dim borders between channels. (Show
-            # borders between waves at full opacity.)
-            if cfg.stereo_grid_opacity > 0:
-                dim_color = matplotlib.colors.to_rgba_array(grid_color)[0]
-                dim_color[-1] = cfg.stereo_grid_opacity
-
-                def dim(key: str):
-                    ax.spines[key].set_color(dim_color)
-
-            else:
-                dim = hide
 
             # If not bottom of wave, dim bottom. If not right of wave, dim right.
             if not r.wave_edges & Edges.Bottom:
