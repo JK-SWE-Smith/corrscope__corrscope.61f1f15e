@@ -391,7 +391,7 @@ class CorrelationTrigger(MainTrigger):
 
     @property
     def scfg(self) -> Optional[SpectrumConfig]:
-        return self.cfg.pitch_tracking
+        return self.cfg
 
     def calc_buffer_std(self, period: float) -> float:
         return period * self.cfg.buffer_falloff
