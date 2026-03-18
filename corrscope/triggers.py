@@ -869,17 +869,6 @@ class ZeroCrossingTrigger(PostTrigger):
         if not 0 <= index < wave.nsamp:
             return index
 
-        if wave[index] < 0:
-            direction = 1
-            test = lambda a: a >= 0
-
-        elif wave[index] > 0:
-            direction = -1
-            test = lambda a: a <= 0
-
-        else:  # self._wave[sample] == 0
-            return index + 1
-
         data = wave[index : index + direction * (radius + 1) : direction]
         # TODO remove unnecessary complexity, since diameter is probably under 10.
         intercepts = find(data, test)
