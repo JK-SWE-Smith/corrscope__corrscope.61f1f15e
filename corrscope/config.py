@@ -69,17 +69,6 @@ class MyYAML(YAML):
             # Nobody actually calls dump(..., open()). This branch is never taken.
             self.dump_without_corrupting(data, stream, **kwargs)
 
-        elif stream is None:
-            # Possibly only called in unit tests, not in production.
-            stream = StringIO()
-            self.dump_without_corrupting(data, stream, **kwargs)
-            return stream.getvalue()
-
-        else:
-            raise TypeError(
-                f"stream must be {{Path, TextIO=open(), None}}, but is {type(stream)}"
-            )
-
     def dump_without_corrupting(self, *args, **kwargs):
         YAML.dump(self, *args, **kwargs)
 
