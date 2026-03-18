@@ -711,21 +711,24 @@ class CorrelationTrigger(MainTrigger):
             - This is the only way self._prev_period == 0.
         - Elif period is 0 (cannot be estimated), return False.
         """
+        # First frame: prev_period is None
+        if self._prev_period is None:
+            return True
 
-        prev = self._prev_period
-        if prev is None:
-            return True
-        elif period == 0:
+        # If period cannot be estimated, return False (window is still valid)
+        if period == 0:
             return False
-        elif prev == 0:
-            return True
-        else:
-            # When period doubles, semitones are -12.
-            semitones = np.log(period / prev) / np.log(2) * -12
-            # If semitones == recalc_semitones == 0, do NOT recalc.
-            if abs(semitones) <= self.cfg.recalc_semitones:
-                return False
+
+        # Calculate the number of semitones difference
+        # semitones = 12 * log2(period / prev_period)
+        ratio = period / self._prev_period
+        semitones = 12 * np.log2(ratio)
+
+        # If pitch changed more than recalc_semitones, return the semitones value
+        if abs(semitones) > self.cfg.recalc_semitones:
             return semitones
+
+        return False
 
     def _update_buffer(self, data: np.ndarray, cache: PerFrameCache) -> None:
         """
