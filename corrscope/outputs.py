@@ -210,7 +210,7 @@ def ffmpeg_input_audio(audio_path: str, mono: bool) -> List[str]:
     return out
 
 
-class PipeOutput(Output):
+class PipeOutput():
     def open(self, *pipeline: subprocess.Popen) -> None:
         """Called by __init__ with a Popen pipeline to ffmpeg/ffplay."""
         if len(pipeline) == 0:
