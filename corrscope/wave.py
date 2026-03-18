@@ -153,10 +153,6 @@ class Wave:
         self.is_mono = self.data.ndim == 1
         self.return_channels = False
 
-        # Cast self.data to stereo (nsamp, nchan)
-        if self.is_mono:
-            self.data.shape = (-1, 1)
-
         self.nsamp, self.stereo_nchan = self.data.shape
 
         # Depends on self.stereo_nchan
@@ -167,26 +163,6 @@ class Wave:
 
         def is_type(parent: type) -> bool:
             return np.issubdtype(dtype, parent)
-
-        # Numpy types: https://docs.scipy.org/doc/numpy/reference/arrays.scalars.html
-        if is_type(np.integer):
-            max_int = np.iinfo(dtype).max + 1
-            assert max_int & (max_int - 1) == 0  # power of 2
-
-            if is_type(np.unsignedinteger):
-                self.center = max_int // 2
-                self.max_val = max_int // 2
-
-            elif is_type(np.signedinteger):
-                self.center = 0
-                self.max_val = max_int
-
-        elif is_type(np.floating):
-            self.center = 0
-            self.max_val = 1
-
-        else:
-            raise CorrError(f"unexpected wavfile dtype {dtype}")
 
     def with_flatten(self, flatten: FlattenOrStr, return_channels: bool) -> "Wave":
         new = copy.copy(self)
