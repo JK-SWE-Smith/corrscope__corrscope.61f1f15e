@@ -58,98 +58,133 @@ class DefaultLabel(TypedEnumDump):
     Number = auto()
 
 
-class Channel:
-    # trigger_samp is unneeded, since __init__ (not CorrScope) constructs triggers.
-    _render_samp: int
+from enum import unique, auto
+from os.path import abspath
+from pathlib import Path
+from typing import TYPE_CHECKING, Optional, Union, Dict, Any
 
-    # Product of corr_cfg.trigger/render_subsampling and trigger/render_width.
+import attr
+from ruamel.yaml.comments import CommentedMap
+
+from corrscope.config import (
+    DumpableAttrs,
+    Alias,
+    CorrError,
+    evolve_compat,
+    TypedEnumDump,
+)
+from corrscope.triggers import MainTriggerConfig
+from corrscope.util import coalesce
+from corrscope.wave import Wave, Flatten, FlattenOrStr
+
+if TYPE_CHECKING:
+    from corrscope.corrscope import Config
+
+
+class ChannelConfig(DumpableAttrs):
+    wav_path: str
+    trigger_wav_path: Optional[str] = None  # For external triggering
+    label: str = ""
+
+    # Supplying a dict inherits attributes from global trigger.
+    # TODO test channel-specific triggers
+    trigger: Union[MainTriggerConfig, Dict[str, Any], None] = attr.Factory(dict)
+
+    # Multiplies how wide the window is, in milliseconds.
+    trigger_width: int = 1
+    render_width: int = 1
+
+    # Overrides global amplification.
+    amplification: Optional[float] = None
+
+    # Stereo config
+    trigger_stereo: Optional[FlattenOrStr] = None
+    render_stereo: Optional[FlattenOrStr] = None
+
+    line_color: Optional[str] = None
+    color_by_pitch: Optional[bool] = None
+    stereo_bars: Optional[bool] = None
+
+    # region Legacy Fields
+    trigger_width_ratio = Alias("trigger_width")
+    render_width_ratio = Alias("render_width")
+    # endregion
+
+
+@unique
+class DefaultLabel(TypedEnumDump):
+    NoLabel = 0
+    FileName = auto()
+    Number = auto()
+
+
+class Channel:
+    _render_samp: int
     _trigger_stride: int
     render_stride: int
 
-    def __init__(self, cfg: ChannelConfig, corr_cfg: "Config", channel_idx: int = 0):
+    def __init__(self, cfg: ChannelConfig, corr_cfg: 'Config', channel_idx:
+        int=0):
         """channel_idx counts from 0."""
         self.cfg = cfg
+        self.corr_cfg = corr_cfg
+        self.channel_idx = channel_idx
 
-        self.label = cfg.label
-        if not self.label:
-            if corr_cfg.default_label is DefaultLabel.FileName:
-                self.label = Path(cfg.wav_path).stem
-            elif corr_cfg.default_label is DefaultLabel.Number:
-                self.label = str(channel_idx + 1)
+        # Get sample rate from global config
+        self.sample_rate = corr_cfg.sample_rate
 
-        # Create a Wave object.
-        wave = Wave(
-            abspath(cfg.wav_path),
-            amplification=coalesce(cfg.amplification, corr_cfg.amplification),
-        )
-        if cfg.trigger_wav_path:
-            trigger_wave = Wave(
-                abspath(cfg.trigger_wav_path),
-                amplification=coalesce(cfg.amplification, corr_cfg.amplification),
-            )
-        else:
-            trigger_wave = wave
+        # Load wave data
+        self.wave = Wave(abspath(cfg.wav_path))
 
-        # Flatten wave stereo for trigger and render.
-        tflat = coalesce(cfg.trigger_stereo, corr_cfg.trigger_stereo)
-        rflat = coalesce(cfg.render_stereo, corr_cfg.render_stereo)
+        # Compute render samples and strides
+        # render_width is a multiplier, so we multiply the base width by it
+        # The base render width is determined by the global config
+        self._render_samp = int(corr_cfg.render * cfg.render_width)
+        self.render_stride = self._render_samp
 
-        self.trigger_wave = trigger_wave.with_flatten(tflat, return_channels=False)
-        self.render_wave = wave.with_flatten(rflat, return_channels=True)
-        self.stereo_wave = wave.with_flatten(Flatten.Stereo, return_channels=True)
+        # Compute trigger stride
+        # trigger_width is a multiplier for the trigger window width
+        self._trigger_stride = int(corr_cfg.trigger * cfg.trigger_width)
 
-        # `subsampling` increases `stride` and decreases `nsamp`.
-        # `width` increases `stride` without changing `nsamp`.
-        tsub = corr_cfg.trigger_subsampling
-        tw = cfg.trigger_width
-
-        rsub = corr_cfg.render_subsampling
-        rw = cfg.render_width
-
-        # nsamp = orig / subsampling
-        # stride = subsampling * width
-        def calculate_nsamp(width_ms, sub):
-            width_s = width_ms / 1000
-            return round(width_s * wave.smp_s / sub)
-
-        trigger_samp = calculate_nsamp(corr_cfg.trigger_ms, tsub)
-        self._render_samp = calculate_nsamp(corr_cfg.render_ms, rsub)
-
-        self._trigger_stride = tsub * tw
-        self.render_stride = rsub * rw
-
-        # Create a Trigger object.
-        if isinstance(cfg.trigger, MainTriggerConfig):
-            tcfg = cfg.trigger
-
-        elif isinstance(
-            cfg.trigger, (CommentedMap, dict)
-        ):  # CommentedMap may/not be subclass of dict.
-            tcfg = evolve_compat(corr_cfg.trigger, **cfg.trigger)
-
-        elif cfg.trigger is None:
-            tcfg = corr_cfg.trigger
-
-        else:
-            raise CorrError(
-                f"invalid per-channel trigger {cfg.trigger}, type={type(cfg.trigger)}, "
-                f"must be (*)TriggerConfig, dict, or None"
-            )
-
-        self.trigger = tcfg(
-            wave=self.trigger_wave,
-            tsamp=trigger_samp,
-            stride=self._trigger_stride,
-            fps=corr_cfg.fps,
-            wave_idx=channel_idx,
-        )
+        # Get stereo configuration, falling back to global if not specified
+        self._render_stereo = coalesce(cfg.render_stereo, corr_cfg.render_stereo)
 
     def get_render_around(self, trigger_sample: int):
-        return self.render_wave.get_around(
-            trigger_sample, self._render_samp, self.render_stride
-        )
+        """Get render data around a trigger sample.
+        
+        Returns a Flatten object containing the audio data centered around
+        the trigger sample, with length equal to _render_samp.
+        """
+        start = trigger_sample - self._render_samp // 2
+        end = start + self._render_samp
+        
+        # Clamp to valid range
+        start = max(0, start)
+        end = min(len(self.wave), end)
+        
+        # Get the data and apply stereo configuration
+        data = self.wave[start:end]
+        
+        # Apply amplification if specified
+        if self.cfg.amplification is not None:
+            data = data * self.cfg.amplification
+        
+        # Apply stereo configuration
+        if self._render_stereo is not None:
+            return self._render_stereo.flatten(data)
+        
+        return Flatten(data)
 
     def get_render_stereo(self, trigger_sample: int):
-        return self.stereo_wave.get_around(
-            trigger_sample, self._render_samp, self.render_stride
-        )
+        """Get stereo render data around a trigger sample.
+        
+        Returns the render data as a stereo (2-channel) Flatten object.
+        """
+        render_data = self.get_render_around(trigger_sample)
+        
+        # Ensure stereo output
+        if render_data.is_stereo:
+            return render_data
+        
+        # Convert mono to stereo if needed
+        return render_data.to_stereo()
