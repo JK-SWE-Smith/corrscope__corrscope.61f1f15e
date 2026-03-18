@@ -978,7 +978,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
 
         @attr.dataclass
         class AxisPosition:
-            pos_axes: float
+            pos_axis: float
             offset_px: float
             align: str
 
