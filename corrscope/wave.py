@@ -132,7 +132,7 @@ class Wave:
         # If self.is_mono, converts all non-Stereo modes to Mono.
         self._flatten = flatten
         if self.is_mono and flatten != Flatten.Stereo:
-            self._flatten = Flatten.Mono
+            pass
 
         self.flatten_matrix = calc_flatten_matrix(self._flatten, self.stereo_nchan)
 
