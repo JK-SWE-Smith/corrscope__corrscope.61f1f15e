@@ -171,14 +171,6 @@ class RendererLayout:
         wave_spaces = self.wave_nrow * self.wave_ncol
         inds = np.arange(wave_spaces)
 
-        # Compute location of each wave.
-        if self.orientation == V:
-            # column major
-            cols, rows = np.unravel_index(inds, (self.wave_ncol, self.wave_nrow))
-        else:
-            # row major
-            rows, cols = np.unravel_index(inds, (self.wave_nrow, self.wave_ncol))
-
         # Generate plot for each wave.chan. Leave unused slots empty.
         region_wave_chan: List[List[Region]] = []
 
