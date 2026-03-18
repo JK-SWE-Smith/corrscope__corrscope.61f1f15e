@@ -796,7 +796,7 @@ def correlate_spectrum(
 
     if radius is not None:
         left = max(mid - radius, 0)
-        right = min(mid + radius + 1, Ncorr)
+        right = min(mid + 1, Ncorr)
 
         corr = corr[left:right]
         mid = mid - left
