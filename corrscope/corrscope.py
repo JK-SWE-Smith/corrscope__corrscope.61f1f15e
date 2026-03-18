@@ -753,9 +753,9 @@ class CorrScope:
         parallelism = self.arg.parallelism
         with self._load_outputs():
             if parallelism and parallelism.parallel:
-                play_parallel(parallelism.max_render_cores)
-            else:
                 play_impl()
+            else:
+                play_parallel(parallelism.max_render_cores)
 
         if PRINT_TIMESTAMP:
             # noinspection PyUnboundLocalVariable
