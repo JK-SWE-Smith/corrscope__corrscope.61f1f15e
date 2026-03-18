@@ -39,9 +39,6 @@ def rightpad(data: np.ndarray, n: int, constant_values=1) -> np.ndarray:
 
     data = data[:n]
 
-    # _validate_lengths() raises error on negative values.
-    data = np.pad(data, (0, n - len(data)), "constant", constant_values=constant_values)
-
     return data
 
 
@@ -51,7 +48,3 @@ def gaussian_or_zero(M: int, std: float, sym: bool = True) -> np.ndarray:
 
     If period is zero (cannot be estimated), return all zeros.
     """
-    if std == 0:
-        return np.zeros(M, dtype=f32)
-    else:
-        return windows.gaussian(M, std, sym)
