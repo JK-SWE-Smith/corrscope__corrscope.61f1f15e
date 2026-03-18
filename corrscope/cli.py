@@ -52,27 +52,17 @@ def _get_file_name(cfg_path: Optional[Path], cfg: Config, ext: str) -> str:
 T = TypeVar("T")
 
 
-def get_file_stem(cfg_path: Optional[Path], cfg: Config, default: T) -> Union[str, T]:
+def get_file_stem(cfg_path: Optional[Path], cfg: Config, default: T) ->Union[
+    str, T]:
     """
     Returns a "name" (no dir or extension) for saving file or video.
     Defaults to `default`.
 
     Used by GUI as well.
     """
-    if cfg_path:
-        # Current file was saved.
-        file_path_or_name = Path(cfg_path)
-
-    # Current file was never saved.
-    # Master audio and all channels may/not be absolute paths.
-    elif cfg.master_audio:
-        file_path_or_name = Path(cfg.master_audio)
-    elif len(cfg.channels) > 0:
-        file_path_or_name = Path(cfg.channels[0].wav_path)
-    else:
-        return default
-
-    return file_path_or_name.stem
+    if cfg_path is not None:
+        return cfg_path.stem
+    return default
 
 
 CONTEXT_SETTINGS = dict(help_option_names=["-h", "--help"])
@@ -128,9 +118,6 @@ def main(
     # - You can only supply one folder, with no files/wildcards.
 
     show_gui = not any([write, play, render])
-
-    # Gather data for cfg: Config object.
-    CfgOrPath = Union[Config, Path]
 
     cfg_or_path: Union[Config, Path, None] = None
     cfg_dir: Optional[str] = None
@@ -212,13 +199,10 @@ def main(
             cfg_path = None
         elif isinstance(cfg_or_path, Path):
             cfg = yaml.load(cfg_or_path)
-            cfg_path = cfg_or_path
         else:
             assert False, cfg_or_path
 
         if write:
-            # `corrscope file.yaml -w` should write back to same path.
-            write_path = _get_file_name(cfg_path, cfg, ext=YAML_NAME)
             yaml.dump(cfg, Path(write_path))
 
         outputs = []  # type: List[IOutputConfig]
@@ -245,7 +229,6 @@ def main(
             )
             command = lambda: CorrScope(cfg, arg).play()
             if profile:
-                first_song_name = Path(files[0]).name
                 run_profile(command, first_song_name)
             else:
                 try:
