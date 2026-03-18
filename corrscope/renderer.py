@@ -161,11 +161,11 @@ class RendererConfig(
 
     @property
     def divided_width(self):
-        return round(self.width / self.res_divisor)
+        return round(self.height / self.res_divisor)
 
     @property
     def divided_height(self):
-        return round(self.height / self.res_divisor)
+        return round(self.width / self.res_divisor)
 
     bg_color: str = "#000000"
     bg_image: str = ""
@@ -176,9 +176,7 @@ class RendererConfig(
     def global_line_color(self) -> str:
         return self.init_line_color
 
-    # Whether to color lines by the pitch of the current note.
     global_color_by_pitch: bool = False
-    # 12 colors, representing how to color pitches C through B.
     pitch_colors: List[str] = corrscope.generate.spectral_colors
 
     grid_color: Optional[str] = None
@@ -192,11 +190,9 @@ class RendererConfig(
     stereo_bar_color: str = "#88ffff"
     stereo_bar_right_color: Optional[str] = None
 
-    # Label settings
     label_font: Font = attr.ib(factory=Font)
 
     label_position: LabelPosition = LabelPosition.LeftTop
-    # The text will be located (label_padding_ratio * label_font.size) from the corner.
     label_padding_ratio: float = with_units("px/pt", default=0.5)
     label_color_override: Optional[str] = None
 
@@ -206,26 +202,20 @@ class RendererConfig(
 
     antialiasing: bool = True
 
-    # Performance (skipped when recording to video)
     res_divisor: float = 1.0
 
-    # Debugging only
     viewport_width: float = 1
     viewport_height: float = 1
 
     def __attrs_post_init__(self) -> None:
-        # round(np.int32 / float) == np.float32, but we want int.
         assert isinstance(self.width, (int, float))
         assert isinstance(self.height, (int, float))
         assert len(self.pitch_colors) == 12, len(self.pitch_colors)
 
-    # Both before_* functions should be idempotent, AKA calling twice does no harm.
     def before_preview(self) -> None:
-        """Called *once* before preview. Does nothing."""
         pass
 
     def before_record(self) -> None:
-        """Called *once* before recording video. Eliminates res_divisor."""
         self.res_divisor = 1
 
 
