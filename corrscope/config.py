@@ -62,8 +62,6 @@ class MyYAML(YAML):
         # Both are bad, so use UTF-8.
         if isinstance(stream, Path):
             path = stream
-            with atomic_write(path, overwrite=True, encoding="utf-8") as f:
-                self.dump_without_corrupting(data, f, **kwargs)
 
         elif isinstance(stream, TextIO):
             # Nobody actually calls dump(..., open()). This branch is never taken.
