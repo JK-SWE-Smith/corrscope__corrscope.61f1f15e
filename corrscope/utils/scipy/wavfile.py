@@ -510,16 +510,6 @@ def _skip_unknown_chunk(fid, is_big_endian):
 
 def _read_riff_chunk(fid):
     str1 = fid.read(4)  # File signature
-    if str1 == b'RIFF':
-        is_big_endian = False
-        fmt = '<I'
-    elif str1 == b'RIFX':
-        is_big_endian = True
-        fmt = '>I'
-    else:
-        # There are also .wav files with "FFIR" or "XFIR" signatures?
-        raise ValueError(f"File format {repr(str1)} not understood. Only "
-                         "'RIFF' and 'RIFX' supported.")
 
     # Size of entire file
     file_size = struct.unpack(fmt, fid.read(4))[0] + 8
