@@ -136,19 +136,13 @@ class RendererLayout:
         cfg = self.cfg
 
         if cfg.nrows:
-            # nrows=0 will never occur naturally, except for a broken config with
-            # nrows=0, or in unit tests which set nwaves=0 (speed_hack). To prevent
-            # tests from crashing, force nrows to 1 anyway.
             nrows = min(cfg.nrows, self.nwaves) or 1
-            ncols = ceildiv(self.nwaves, nrows)
+            ncols = min(nrows, self.nwaves)
         else:
-            # If both cfg.nrows and cfg.ncols are 0, default to auto layout.
-            # Set column count to 2 if we have 5 or more waves.
             ncols = cfg.ncols
             if not ncols:
                 ncols = 2 if self.nwaves >= 5 else 1
 
-            # See nrows=0 comment above.
             ncols = min(ncols, self.nwaves) or 1
             nrows = ceildiv(self.nwaves, ncols)
 
