@@ -398,7 +398,7 @@ def _read_fmt_chunk(fid, is_big_endian):
 
 
 def _read_data_chunk(fid, format_tag, channels, bit_depth, is_big_endian,
-                     block_align, mmap=False):
+    block_align, mmap=False):
     """
     Notes
     -----
@@ -423,72 +423,120 @@ def _read_data_chunk(fid, format_tag, channels, bit_depth, is_big_endian,
 
         nChannels = 2, nBlockAlign = 8, wBitsPerSample = 20
     """
+    # Determine byte order
     if is_big_endian:
         fmt = '>'
     else:
         fmt = '<'
 
-    # Size of the data subchunk in bytes
-    size = struct.unpack(fmt+'I', fid.read(4))[0]
-
-    # Number of bytes per sample (sample container size)
+    # Read the size of the data chunk
+    data_size = struct.unpack(fmt+'I', fid.read(4))[0]
+    
+    # Calculate bytes per sample (container size)
     bytes_per_sample = block_align // channels
-    n_samples = size // bytes_per_sample
+    
+    # Determine the numpy dtype based on format and bit depth
+    if format_tag == WAVE_FORMAT.IEEE_FLOAT:
+        if bytes_per_sample == 4:
+            dtype = 'float32'
+        elif bytes_per_sample == 8:
+            dtype = 'float64'
+        else:
+            raise ValueError(f"Unsupported IEEE_FLOAT bytes per sample: {bytes_per_sample}")
+    else:  # PCM format
+        if bytes_per_sample == 1:
+            dtype = 'int8'
+        elif bytes_per_sample == 2:
+            dtype = 'int16'
+        elif bytes_per_sample == 3:
+            # 24-bit data - read as int32
+            dtype = 'int32'
+        elif bytes_per_sample == 4:
+            dtype = 'int32'
+        elif bytes_per_sample == 8:
+            dtype = 'int64'
+        else:
+            raise ValueError(f"Unsupported bytes per sample: {bytes_per_sample}")
 
-    if format_tag == WAVE_FORMAT.PCM:
-        if 1 <= bit_depth <= 8:
-            dtype = 'u1'  # WAV of 8-bit integer or less are unsigned
-        elif bytes_per_sample in {3, 5, 6, 7}:
-            # No compatible dtype.  Load as raw bytes for reshaping later.
-            dtype = 'V1'
-        elif bit_depth <= 64:
-            # Remaining bit depths can map directly to signed numpy dtypes
-            dtype = f'{fmt}i{bytes_per_sample}'
-        else:
-            raise ValueError("Unsupported bit depth: the WAV file "
-                             f"has {bit_depth}-bit integer data.")
-    elif format_tag == WAVE_FORMAT.IEEE_FLOAT:
-        if bit_depth in {32, 64}:
-            dtype = f'{fmt}f{bytes_per_sample}'
-        else:
-            raise ValueError("Unsupported bit depth: the WAV file "
-                             f"has {bit_depth}-bit floating-point data.")
+    # Calculate number of samples
+    num_samples = data_size // block_align
+    
+    # Handle memory mapping
+    if mmap:
+        # Memory mapping requires byte-aligned data types
+        if bytes_per_sample not in (1, 2, 4, 8):
+            raise ValueError("Memory mapping not supported for this bit depth")
+        
+        # Read data using memory mapping
+        import mmap as mmap_module
+        data_array = numpy.frombuffer(
+            mmap_module.mmap(fid.fileno(), 0, access=mmap_module.ACCESS_READ),
+            dtype=dtype
+        )
+        # Get the slice for this chunk
+        start_pos = fid.tell()
+        data_array = data_array[start_pos // bytes_per_sample:
+                                (start_pos + data_size) // bytes_per_sample]
     else:
-        _raise_bad_format(format_tag)
-
-    start = fid.tell()
-    if not mmap:
-        try:
-            count = size if dtype == 'V1' else n_samples
-            data = numpy.fromfile(fid, dtype=dtype, count=count)
-        except io.UnsupportedOperation:  # not a C-like file
-            fid.seek(start, 0)  # just in case it seeked, though it shouldn't
-            data = numpy.frombuffer(fid.read(size), dtype=dtype)
-
-        if dtype == 'V1':
-            # Rearrange raw bytes into smallest compatible numpy dtype
-            dt = f'{fmt}i4' if bytes_per_sample == 3 else f'{fmt}i8'
-            a = numpy.zeros((len(data) // bytes_per_sample, numpy.dtype(dt).itemsize),
-                            dtype='V1')
-            if is_big_endian:
-                a[:, :bytes_per_sample] = data.reshape((-1, bytes_per_sample))
+        # Read raw data
+        raw_data = fid.read(data_size)
+        
+        # Convert to numpy array
+        if format_tag == WAVE_FORMAT.IEEE_FLOAT:
+            data_array = numpy.frombuffer(raw_data, dtype=dtype)
+        else:
+            # For PCM, we need to handle the conversion
+            if bytes_per_sample == 3:
+                # 24-bit data - need special handling
+                # Read as int32 but only use lower 24 bits
+                data_array = numpy.frombuffer(raw_data, dtype='int32')
+                # The data is stored as 3-byte packed integers
+                # We need to reinterpret the bytes
+                if not is_big_endian:
+                    # Little endian: bytes are [LSB, MID, MSB]
+                    # Convert to int32 by adding padding
+                    a = numpy.frombuffer(raw_data, dtype='uint8')
+                    a = a.reshape(-1, 3)
+                    # Pad with zeros at the end to make it 4 bytes
+                    padded = numpy.zeros(a.shape[0], dtype='<u4')
+                    for i in range(3):
+                        padded = padded + (a[:, i].astype('u4') << (8 * i))
+                    # Sign extend if necessary
+                    # Check if the MSB (bit 23) is set
+                    sign_bit = (padded & 0x800000) != 0
+                    padded = numpy.where(sign_bit, padded | 0xFF000000, padded)
+                    data_array = padded.view('int32')
+                else:
+                    # Big endian
+                    a = numpy.frombuffer(raw_data, dtype='uint8')
+                    a = a.reshape(-1, 3)
+                    padded = numpy.zeros(a.shape[0], dtype='>u4')
+                    for i in range(3):
+                        padded = padded + (a[:, 2-i].astype('u4') << (8 * i))
+                    sign_bit = (padded & 0x800000) != 0
+                    padded = numpy.where(sign_bit, padded | 0xFF000000, padded)
+                    data_array = padded.view('int32')
             else:
-                a[:, -bytes_per_sample:] = data.reshape((-1, bytes_per_sample))
-            data = a.view(dt).reshape(a.shape[:-1])
-    else:
-        if bytes_per_sample in {1, 2, 4, 8}:
-            start = fid.tell()
-            data = numpy.memmap(fid, dtype=dtype, mode='c', offset=start,
-                                shape=(n_samples,))
-            fid.seek(start + size)
-        else:
-            raise ValueError(f"{bytes_per_sample * 8}-bit WAV is not supported.")
-
-    _handle_pad_byte(fid, size)
-
+                data_array = numpy.frombuffer(raw_data, dtype=dtype)
+    
+    # Handle pad byte if data size is odd
+    if data_size % 2:
+        fid.seek(1, 1)
+    
+    # Reshape data to (num_samples, channels)
     if channels > 1:
-        data = data.reshape(-1, channels)
-    return data
+        data_array = data_array.reshape(-1, channels)
+    
+    # If bit depth doesn't match container size, we need to shift/convert
+    # This handles cases like 20-bit or 24-bit data in 32-bit container
+    if format_tag == WAVE_FORMAT.PCM and bit_depth < bytes_per_sample * 8:
+        # Shift the data to the right position
+        # The data is left-justified in the container
+        shift = (bytes_per_sample * 8) - bit_depth
+        if shift > 0:
+            data_array = data_array >> shift
+    
+    return data_array
 
 
 def _skip_unknown_chunk(fid, is_big_endian):
@@ -640,11 +688,6 @@ def read(filename: str, mmap: bool = False) -> Tuple[int, numpy.ndarray]:
     >>> plt.show()
 
     """
-    if hasattr(filename, 'read'):
-        fid = filename
-        mmap = False
-    else:
-        fid = open(filename, 'rb')
 
     try:
         file_size, is_big_endian = _read_riff_chunk(fid)
@@ -673,36 +716,8 @@ def read(filename: str, mmap: bool = False) -> Tuple[int, numpy.ndarray]:
                                   stacklevel=2)
                 else:
                     raise ValueError(msg)
-
-            if chunk_id == b'fmt ':
-                fmt_chunk_received = True
-                fmt_chunk = _read_fmt_chunk(fid, is_big_endian)
-                format_tag, channels, fs = fmt_chunk[1:4]
-                bit_depth = fmt_chunk[6]
-                block_align = fmt_chunk[5]
-            elif chunk_id == b'fact':
-                _skip_unknown_chunk(fid, is_big_endian)
-            elif chunk_id == b'data':
-                data_chunk_received = True
-                if not fmt_chunk_received:
-                    raise ValueError("No fmt chunk before data")
-                data = _read_data_chunk(fid, format_tag, channels, bit_depth,
-                                        is_big_endian, block_align, mmap)
-            elif chunk_id == b'LIST':
-                # Someday this could be handled properly but for now skip it
-                _skip_unknown_chunk(fid, is_big_endian)
-            elif chunk_id in {b'JUNK', b'Fake'}:
-                # Skip alignment chunks without warning
-                _skip_unknown_chunk(fid, is_big_endian)
-            else:
-                warnings.warn("Chunk (non-data) not understood, skipping it.",
-                              WavFileWarning, stacklevel=2)
-                _skip_unknown_chunk(fid, is_big_endian)
     finally:
-        if not hasattr(filename, 'read'):
-            fid.close()
-        else:
-            fid.seek(0)
+        pass
 
     return fs, data
 
