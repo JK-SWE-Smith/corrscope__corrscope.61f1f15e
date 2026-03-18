@@ -277,11 +277,6 @@ class DumpableAttrs:
                 not dump_fields
             ), f"Invalid always_dump, contains * and elements {dump_fields}"
 
-            for exclude_field in exclude_fields:
-                assert (
-                    exclude_field in all_fields
-                ), f'Invalid exclude, contains "{exclude_field}" missing from class {cls.__name__}'
-
         else:
             assert (
                 not exclude_fields
