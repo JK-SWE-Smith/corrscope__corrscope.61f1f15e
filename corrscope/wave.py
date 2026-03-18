@@ -121,13 +121,6 @@ class Wave:
 
     @flatten.setter
     def flatten(self, flatten: FlattenOrStr) -> None:
-        # Reject invalid modes (including Mono).
-        if flatten in _rejected_modes:
-            # Flatten.Mono not in Flatten.modes.
-            raise CorrError(
-                f"Wave {self.wave_path} has invalid flatten mode {flatten} "
-                f"not a numeric string, nor in {Flatten.modes}"
-            )
 
         # If self.is_mono, converts all non-Stereo modes to Mono.
         self._flatten = flatten
@@ -213,9 +206,6 @@ class Wave:
         data -= self.center
         data *= self.amplification / self.max_val
         data += self.offset
-
-        if self.return_channels and len(data.shape) == 1:
-            data = data.reshape(-1, 1)
         return data
 
     def get_padded(self, begin: int, end: int, subsampling: int) -> np.ndarray:
