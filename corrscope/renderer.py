@@ -935,29 +935,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             if stereo_bar:
                 stereo_bar.set_range(*stereo_levels)
 
-    def _add_xy_line_mono(
-        self,
-        name: str,
-        wave_idx: int,
-        xs: Sequence[float],
-        ys: Sequence[float],
-        stride: int,
-    ) -> CustomLine:
-        """Add a debug line, which can be repositioned every frame."""
-        cfg = self.cfg
-
-        # Plot lines over background
-        line_width = cfg.line_width
-
-        ax = self._wave_to_mono_axes[wave_idx]
-        mono_line: Line2D = ax.plot(xs, ys, linewidth=line_width)[0]
-        print(f"{name} {wave_idx} has color {mono_line.get_color()}")
-
-        self._artists.append(mono_line)
-
-        # noinspection PyTypeChecker
-        return CustomLine(stride, xs, mono_line.set_xdata, mono_line.set_ydata)
-
     # Channel labels
     def add_labels(self, labels: List[str]) -> List["Text"]:
         """
