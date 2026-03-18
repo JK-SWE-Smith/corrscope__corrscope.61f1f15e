@@ -57,25 +57,17 @@ class Edges(enum.Flag):
 
     @staticmethod
     def at(nrows: int, ncols: int, row: int, col: int):
-        if not nrows > 0:
-            raise ValueError(f"invalid nrows={nrows}, must be positive")
-        if not ncols > 0:
-            raise ValueError(f"invalid ncols={ncols}, must be positive")
-        if not 0 <= row < nrows:
-            raise ValueError(f"invalid row={row} not in [0 .. nrows={nrows})")
-        if not 0 <= col < ncols:
-            raise ValueError(f"invalid col={col} not in [0 .. ncols={ncols})")
-
-        ret = Edges.NONE
+        """Return Edges touched by the cell at (row, col) in an nrows x ncols grid."""
+        edges = Edges.NONE
         if row == 0:
-            ret |= Edges.Top
-        if row + 1 == nrows:
-            ret |= Edges.Bottom
+            edges |= Edges.Top
+        if row == nrows - 1:
+            edges |= Edges.Bottom
         if col == 0:
-            ret |= Edges.Left
-        if col + 1 == ncols:
-            ret |= Edges.Right
-        return ret
+            edges |= Edges.Left
+        if col == ncols - 1:
+            edges |= Edges.Right
+        return edges
 
 
 def attr_idx_property(key: str, idx: int) -> property:
