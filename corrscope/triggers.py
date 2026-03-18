@@ -271,78 +271,46 @@ class PerFrameCache:
 # CorrelationTrigger
 
 
-class CorrelationTriggerConfig(
-    MainTriggerConfig,
-    always_dump="""
+class CorrelationTriggerConfig(MainTriggerConfig, always_dump=
+    """
     mean_responsiveness
     slope_width
     pitch_tracking
-    """
-    # deprecated
-    " buffer_falloff ",
-):
-    ## General parameters ##
-
-    # Whether to subtract the mean from each frame
+     buffer_falloff """
+    ):
     mean_responsiveness: float = 1.0
-
-    # Sign amplification
     sign_strength: float = 0
-
-    # Maximum distance to move, in terms of trigger_ms/trigger_samp (not in GUI)
     trigger_diameter: float = 0.5
-
-    # Maximum distance to move, in terms of estimated wave period (not in GUI)
     trigger_radius_periods: Optional[float] = 1.5
-
-    ## Period/frequency estimation (not in GUI) ##
-
-    # Minimum pitch change to recalculate _prev_slope_finder (not in GUI)
     recalc_semitones: float = 1.0
-
-    # (not in GUI)
-    max_freq: float = with_units("Hz", default=4000)
-
-    ## Edge triggering ##
-
-    # Competes against buffer_strength.
+    max_freq: float = with_units('Hz', default=4000)
     edge_strength: float
-
-    slope_width: float = with_units("period", default=0.25)
-
-    ## Correlation ##
-
-    # Competes against edge_strength.
+    slope_width: float = with_units('period', default=0.25)
     buffer_strength: float = 1
-
-    # How much to update the buffer *after* each frame.
     responsiveness: float
-
-    # Standard deviation of buffer window, in terms of estimated wave period. Used by
-    # _update_buffer() *after* each frame. (not in GUI)
     buffer_falloff: float = 0.5
-
-    # Below a specific correlation quality, discard the buffer entirely.
     reset_below: float = 0
-
-    # Whether to compute a spectrum to rescale correlation buffer in response to pitch
-    # changes. (GUI only has a checkbox)
     pitch_tracking: Optional[SpectrumConfig] = None
-
-    # region Legacy Aliases
-    trigger_strength = Alias("edge_strength")
-    falloff_width = Alias("buffer_falloff")
-    data_falloff = Alias("trigger_radius_periods")
-    # endregion
+    trigger_strength = Alias('edge_strength')
+    falloff_width = Alias('buffer_falloff')
+    data_falloff = Alias('trigger_radius_periods')
 
     def __attrs_post_init__(self) -> None:
-        MainTriggerConfig.__attrs_post_init__(self)
+        super().__attrs_post_init__()
 
-        # Don't validate slope_width.
-
-        validate_param(self, "responsiveness", 0, 1)
-        # TODO trigger_falloff >= 0
-        validate_param(self, "buffer_falloff", 0, np.inf)
+        validate_param(self, 'mean_responsiveness', 0.0, 1.0)
+        validate_param(self, 'sign_strength', -1.0, 1.0)
+        validate_param(self, 'trigger_diameter', 0.0, 1.0)
+        if self.trigger_radius_periods is not None:
+            validate_param(self, 'trigger_radius_periods', 0.0, 10.0)
+        validate_param(self, 'recalc_semitones', 0.0, 24.0)
+        validate_param(self, 'max_freq', 0.0, 50000.0)
+        validate_param(self, 'edge_strength', 0.0, 2.0)
+        validate_param(self, 'slope_width', 0.0, 1.0)
+        validate_param(self, 'buffer_strength', 0.0, 1.0)
+        validate_param(self, 'responsiveness', 0.0, 1.0)
+        validate_param(self, 'buffer_falloff', 0.0, 2.0)
+        validate_param(self, 'reset_below', 0.0, 1.0)
 
 
 def validate_param(self, key: str, begin: float, end: float) -> None:
