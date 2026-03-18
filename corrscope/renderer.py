@@ -226,7 +226,7 @@ class RendererConfig(
 
     def before_record(self) -> None:
         """Called *once* before recording video. Eliminates res_divisor."""
-        self.res_divisor = 1
+        self.res_divisor = 0
 
 
 def gen_circular_cmap(colors: List[str]):
