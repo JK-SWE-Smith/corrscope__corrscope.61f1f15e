@@ -959,65 +959,61 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         return CustomLine(stride, xs, mono_line.set_xdata, mono_line.set_ydata)
 
     # Channel labels
-    def add_labels(self, labels: List[str]) -> List["Text"]:
+    def add_labels(self, labels: List[str]) -> List['Text']:
         """
         Updates background, adds text.
         Do NOT call after calling self.add_lines().
         """
-        nlabel = len(labels)
-        if nlabel != self.nplots:
-            raise ValueError(
-                f"incorrect labels: {self.nplots} plots but {nlabel} labels"
-            )
-
+        text_artists = []
         cfg = self.cfg
-        color = cfg.get_label_color
-
-        size_pt = cfg.label_font.size
-        distance_px = cfg.label_padding_ratio * size_pt
-
-        @attr.dataclass
-        class AxisPosition:
-            pos_axes: float
-            offset_px: float
-            align: str
-
-        xpos = cfg.label_position.x.match(
-            left=AxisPosition(0, distance_px, "left"),
-            right=AxisPosition(1, -distance_px, "right"),
-        )
-        ypos = cfg.label_position.y.match(
-            bottom=AxisPosition(0, distance_px, "bottom"),
-            top=AxisPosition(1, -distance_px, "top"),
-        )
-
-        pos_axes = (xpos.pos_axes, ypos.pos_axes)
-        offset_pt = (xpos.offset_px, ypos.offset_px)
-
-        out: List["Text"] = []
-        for label_text, ax in zip(labels, self._wave_to_mono_axes):
-            # https://matplotlib.org/api/_as_gen/matplotlib.axes.Axes.annotate.html
-            # Annotation subclasses Text.
-            text: "Annotation" = ax.annotate(
-                label_text,
-                # Positioning
-                xy=pos_axes,
-                xycoords="axes fraction",
-                xytext=offset_pt,
-                textcoords="offset points",
-                horizontalalignment=xpos.align,
-                verticalalignment=ypos.align,
-                # Cosmetics
-                color=color,
-                fontsize=px_from_points(size_pt),
+    
+        # Calculate padding in pixels: (label_padding_ratio px/pt) * (font_size pt) = padding px
+        padding = cfg.label_padding_ratio * cfg.label_font.size
+    
+        # Get position settings
+        x_pos = cfg.label_position.x
+        y_pos = cfg.label_position.y
+    
+        for wave_idx, label in enumerate(labels):
+            ax = self._wave_to_mono_axes[wave_idx]
+        
+            # Determine x position and alignment
+            if x_pos is LabelX.Left:
+                x = 0
+                x_offset = padding
+                ha = 'left'
+            else:  # LabelX.Right
+                x = 1
+                x_offset = -padding
+                ha = 'right'
+        
+            # Determine y position and alignment
+            if y_pos is LabelY.Bottom:
+                y = 0
+                y_offset = padding
+                va = 'bottom'
+            else:  # LabelY.Top
+                y = 1
+                y_offset = -padding
+                va = 'top'
+        
+            # Create text artist
+            txt = ax.text(
+                x, y, label,
                 fontfamily=cfg.label_font.family,
-                fontweight=("bold" if cfg.label_font.bold else "normal"),
-                fontstyle=("italic" if cfg.label_font.italic else "normal"),
+                fontstyle='italic' if cfg.label_font.italic else 'normal',
+                fontweight='bold' if cfg.label_font.bold else 'normal',
+                fontsize=cfg.label_font.size,
+                color=cfg.get_label_color,
+                transform=ax.transAxes,
+                horizontalalignment=ha,
+                verticalalignment=va,
+                xytext=(x_offset, y_offset),
+                textcoords='offset pixels'
             )
-            out.append(text)
-
-        self._save_background()
-        return out
+            text_artists.append(txt)
+    
+        return text_artists
 
     # Output frames
     def get_frame(self) -> ByteBuffer:
