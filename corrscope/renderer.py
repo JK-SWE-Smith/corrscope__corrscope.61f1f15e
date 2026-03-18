@@ -534,7 +534,7 @@ class StereoBar:
         self.right.set_width(right * self.x_range)
 
 
-class AbstractMatplotlibRenderer(_RendererBase, ABC):
+class AbstractMatplotlibRenderer(ABC):
     """Matplotlib renderer which can use any backend (agg, mplcairo).
     To pick a backend, subclass and set _canvas_type at the class level.
     """
