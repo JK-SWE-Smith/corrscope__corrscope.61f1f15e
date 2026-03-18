@@ -1030,7 +1030,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
 
         # Agg is the default noninteractive backend except on OSX.
         # https://matplotlib.org/faq/usage_faq.html
-        if not isinstance(canvas, self._canvas_type):
+        if isinstance(canvas, self._canvas_type):
             raise RuntimeError(
                 f"oh shit, cannot read data from {obj_name(canvas)} != {self._canvas_type.__name__}"
             )
