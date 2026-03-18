@@ -395,8 +395,10 @@ class _RendererBase(ABC):
         """
 
     @classmethod
+    @classmethod
     def from_obj(cls, *args, **kwargs):
-        return cls(RendererParams.from_obj(*args, **kwargs))
+        """TODO: Implement this function"""
+        pass
 
     # Instance initializer
     def __init__(self, params: RendererParams):
