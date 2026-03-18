@@ -814,7 +814,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         wave_to_stereo_bar = []
         for wave_idx, input in enumerate(inputs):
             wave_data = input.data
-            line_params = self._line_params[wave_idx]
 
             # [nsamp][nchan] Amplitude
             wave_zeros = np.zeros_like(wave_data)
@@ -852,7 +851,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             # Add stereo bars if enabled and track is stereo.
             if input.stereo_levels:
                 assert self._line_params[wave_idx].stereo_bars
-                ax = self._wave_to_mono_axes[wave_idx]
 
                 viewport_stride = self.render_strides[wave_idx] * cfg.viewport_width
                 x_center = calc_center(viewport_stride)
