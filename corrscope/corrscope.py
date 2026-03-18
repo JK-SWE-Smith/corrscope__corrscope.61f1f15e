@@ -258,11 +258,6 @@ class CorrScope:
         """
         self.cfg = cfg
         self.arg = arg
-        self.has_played = False
-
-        # TODO test progress and is_aborted
-        # TODO benchmark_mode/not_benchmarking == code duplication.
-        benchmark_mode = self.cfg.benchmark_mode
         not_benchmarking = not benchmark_mode
 
         if not_benchmarking or benchmark_mode == BenchmarkMode.OUTPUT:
