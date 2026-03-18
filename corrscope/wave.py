@@ -226,13 +226,11 @@ class Wave:
         region_len = end - begin
 
         def constrain(idx: int) -> int:
-            delta = 0
             if idx < 0:
                 delta = 0 - idx  # delta > 0
                 assert idx + delta == 0
 
             if idx > self.nsamp:
-                delta = self.nsamp - idx  # delta < 0
                 assert idx + delta == self.nsamp
 
             return delta
