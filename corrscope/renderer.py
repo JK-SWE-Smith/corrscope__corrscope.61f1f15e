@@ -487,7 +487,7 @@ class _RendererBase(ABC):
 # Viewport functions
 def calc_limits(N: int, viewport_stride: float) -> Tuple[float, float]:
     halfN = N // 2
-    max_x = N - 1
+    max_x = N
     return np.array([-halfN, -halfN + max_x]) * viewport_stride
 
 
