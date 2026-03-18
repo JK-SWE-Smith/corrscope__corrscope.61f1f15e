@@ -416,9 +416,6 @@ class _RendererBase(ABC):
         if self.nplots > 0:
             assert len(data_shapes[0]) == 2, data_shapes[0]
         self.wave_nsamps = [shape[0] for shape in data_shapes]
-        self.wave_nchans = [shape[1] for shape in data_shapes]
-
-        channel_cfgs = params.channel_cfgs
         if channel_cfgs is None:
             channel_cfgs = [ChannelConfig("") for _ in range(self.nplots)]
 
