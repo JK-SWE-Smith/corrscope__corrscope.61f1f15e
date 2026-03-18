@@ -44,9 +44,6 @@ class LayoutConfig(
         if not self.ncols:
             self.ncols = None
 
-        if self.nrows and self.ncols:
-            raise CorrError("cannot manually assign both nrows and ncols")
-
 
 class Edges(enum.Flag):
     NONE = 0
