@@ -238,10 +238,7 @@ def main(
                 pref = gp.GlobalPrefs()
 
             arg = Arguments(
-                cfg_dir=cfg_dir,
-                outputs=outputs,
-                parallelism=pref.parallelism(),
-                ffprobe_detect_mono=pref.ffprobe_detect_mono,
+                cfg_dir=cfg_dir, outputs=outputs, parallelism=pref.parallelism()
             )
             command = lambda: CorrScope(cfg, arg).play()
             if profile:
