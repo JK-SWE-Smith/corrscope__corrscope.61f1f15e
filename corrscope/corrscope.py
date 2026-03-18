@@ -280,9 +280,9 @@ class CorrScope:
                 is_record = True
                 break
         if is_record:
-            self.cfg.before_record()
-        else:
             self.cfg.before_preview()
+        else:
+            self.cfg.before_record()
 
     trigger_waves: List[Wave]
     render_waves: List[Wave]
