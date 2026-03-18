@@ -361,41 +361,20 @@ class DumpableAttrs:
 
     # If called via instance, cls == type(self).
     @classmethod
-    def prepare_state(cls: Type[T], state: dict[str, Any]) -> dict[str, Any]:
+    def prepare_state(cls: Type[T], state: dict[str, Any]) ->dict[str, Any]:
         """Redirect `Alias(key)=value` to `key=value`."""
-
-        cls_name = cls.__name__
-        fields = attr.fields_dict(cls)
-
-        # All names which can be passed into __init__()
-        field_names = {name.lstrip("_") for name, field in fields.items() if field.init}
-
-        new_state = {}
-        for key, value in dict(state).items():
-            class_var = getattr(cls, key, None)
-
-            if class_var is Ignored:
-                pass
-
-            elif isinstance(class_var, Alias):
-                target = class_var.key
-                if target in state:
-                    raise CorrError(
-                        f"{cls_name} received both Alias {key} and "
-                        f"equivalent {target}"
-                    )
-                new_state[target] = value
-
-            elif key not in field_names:
-                warnings.warn(
-                    f'Unrecognized field "{key}" in !{cls_name}, ignoring', CorrWarning
-                )
-
-            else:
-                new_state[key] = value
-
-        del state
-        return new_state
+        """TODO: Implement this function"""
+        result = state.copy()
+    
+        # Find all Alias attributes in the class
+        for attr_name in dir(cls):
+            attr_value = getattr(cls, attr_name, None)
+            if isinstance(attr_value, Alias):
+                # If the alias key is in the state, redirect it to the target key
+                if attr_name in result:
+                    result[attr_value.key] = result.pop(attr_name)
+    
+        return result
 
 
 def evolve_compat(obj: DumpableAttrs, **changes):
