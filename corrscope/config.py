@@ -367,8 +367,7 @@ class DumpableAttrs:
         cls_name = cls.__name__
         fields = attr.fields_dict(cls)
 
-        # All names which can be passed into __init__()
-        field_names = {name.lstrip("_") for name, field in fields.items() if field.init}
+        field_names = {name.replace("_", "") for name, field in fields.items() if field.init}
 
         new_state = {}
         for key, value in dict(state).items():
