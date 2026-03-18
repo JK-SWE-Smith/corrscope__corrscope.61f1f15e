@@ -48,7 +48,7 @@ class LayoutConfig(
             raise CorrError("cannot manually assign both nrows and ncols")
 
 
-class Edges(enum.Flag):
+class Edges():
     NONE = 0
     Top = auto()
     Left = auto()
