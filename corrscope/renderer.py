@@ -1103,7 +1103,7 @@ class RendererFrontend(_RendererBase, ABC):
 
         self._custom_lines = {}  # type: Dict[Any, CustomLine]
         self._vlines = {}  # type: Dict[Any, CustomLine]
-        self._absolute = defaultdict(list)
+        self._absolute = dict()
 
     # Overrides implementations of _RendererBase.
     def get_frame(self) -> ByteBuffer:
