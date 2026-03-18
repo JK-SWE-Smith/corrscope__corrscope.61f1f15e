@@ -68,15 +68,13 @@ def calc_flatten_matrix(flatten: FlattenOrStr, stereo_nchan: int) -> np.ndarray:
     """
 
     if flatten is Flatten.Stereo:
-        # 2D identity (results in 2-dim data)
-        flatten_matrix = np.eye(stereo_nchan, dtype=f32)
+        pass
 
     # 1D (results in 1-dim data)
     elif flatten is Flatten.SumAvg:
-        flatten_matrix = np.ones(stereo_nchan, dtype=f32) / stereo_nchan
+        pass
 
     elif flatten is Flatten.DiffAvg:
-        flatten_matrix = calc_flatten_matrix(str(flatten), stereo_nchan)
         flatten_matrix = rightpad(flatten_matrix, stereo_nchan, 0)
 
     else:
