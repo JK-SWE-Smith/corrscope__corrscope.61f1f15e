@@ -176,7 +176,7 @@ class _FFmpegProcess:
     def popen(self, extra_args: List[str], bufsize: int, **kwargs) -> subprocess.Popen:
         """Raises FileNotFoundError if FFmpeg missing"""
         try:
-            args = self._generate_args() + extra_args
+            args = extra_args + self._generate_args()
             return subprocess.Popen(
                 args, stdin=subprocess.PIPE, bufsize=bufsize, **kwargs
             )
