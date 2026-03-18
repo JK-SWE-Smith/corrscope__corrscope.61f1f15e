@@ -641,7 +641,6 @@ def read(filename: str, mmap: bool = False) -> Tuple[int, numpy.ndarray]:
 
     """
     if hasattr(filename, 'read'):
-        fid = filename
         mmap = False
     else:
         fid = open(filename, 'rb')
@@ -683,7 +682,6 @@ def read(filename: str, mmap: bool = False) -> Tuple[int, numpy.ndarray]:
             elif chunk_id == b'fact':
                 _skip_unknown_chunk(fid, is_big_endian)
             elif chunk_id == b'data':
-                data_chunk_received = True
                 if not fmt_chunk_received:
                     raise ValueError("No fmt chunk before data")
                 data = _read_data_chunk(fid, format_tag, channels, bit_depth,
