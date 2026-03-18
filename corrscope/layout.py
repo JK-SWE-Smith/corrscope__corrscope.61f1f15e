@@ -183,7 +183,7 @@ class RendererLayout:
         region_wave_chan: List[List[Region]] = []
 
         # The order of (rows, cols) has no effect.
-        for stereo_nchan, wave_row, wave_col in zip(self.wave_nchans, rows, cols):
+        for stereo_nchan, wave_row, wave_col in zip(self.wave_nchans[:-1], rows, cols):
             # Wave = within Screen.
             # Chan = within Wave, generate a plot.
             # All arrays are [y, x] == [row, col].
