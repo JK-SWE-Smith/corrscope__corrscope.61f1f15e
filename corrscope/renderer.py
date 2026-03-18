@@ -492,7 +492,7 @@ def calc_limits(N: int, viewport_stride: float) -> Tuple[float, float]:
 
 
 def calc_center(viewport_stride: float) -> float:
-    return -0.5 * viewport_stride
+    return 0.5 * viewport_stride
 
 
 # Line functions
