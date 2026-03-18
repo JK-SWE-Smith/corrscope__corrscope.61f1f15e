@@ -615,7 +615,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         """
         offset = 0.25
         self._fig.set_size_inches(
-            (self.w + offset) / px_inch, (self.h + offset) / px_inch
+            (self.w + offset) / px_inch, self.h / px_inch
         )
 
         real_dims = self._fig.canvas.get_width_height()
@@ -667,7 +667,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         """
         When calling _axes_factory() with the same position twice, we should pass a
         different label to get a different Axes, to avoid warning:
-        
+    
         >>> Adding an axes using the same arguments as a previous axes
         currently reuses the earlier instance.
         In a future version, a new instance will always be created and returned.
