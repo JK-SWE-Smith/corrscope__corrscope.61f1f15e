@@ -136,45 +136,6 @@ def main(
     cfg_dir: Optional[str] = None
 
     wav_list: List[Path] = []
-    for name in files:
-        path = Path(name)
-
-        # Windows likes to raise OSError when path contains *
-        try:
-            is_dir = path.is_dir()
-        except OSError:
-            is_dir = False
-        if is_dir:
-            # Add a directory.
-            if len(files) > 1:
-                # Warning is technically optional, since wav_prefix has been removed.
-                raise click.ClickException(
-                    f"Cannot supply multiple arguments when providing folder {path}"
-                )
-            matches = sorted(path.glob("*.wav"))
-            wav_list += matches
-            break
-
-        elif path.suffix in YAML_EXTS:
-            # Load a YAML file to cfg, and skip template_config().
-            if len(files) > 1:
-                raise click.ClickException(
-                    f"Cannot supply multiple arguments when providing config {path}"
-                )
-            cfg_or_path = path
-            cfg_dir = str(path.parent)
-            break
-
-        else:
-            # Load one or more wav files.
-            matches = sorted([Path(s) for s in glob(name)])
-            if not matches:
-                matches = [path]
-                if not path.exists():
-                    raise click.ClickException(
-                        f"Supplied nonexistent file or wildcard: {path}"
-                    )
-            wav_list += matches
 
     if not cfg_or_path:
         # cfg and cfg_dir are always initialized together.
