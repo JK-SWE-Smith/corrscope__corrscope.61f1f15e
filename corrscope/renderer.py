@@ -964,7 +964,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         Updates background, adds text.
         Do NOT call after calling self.add_lines().
         """
-        nlabel = len(labels)
         if nlabel != self.nplots:
             raise ValueError(
                 f"incorrect labels: {self.nplots} plots but {nlabel} labels"
@@ -974,7 +973,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         color = cfg.get_label_color
 
         size_pt = cfg.label_font.size
-        distance_px = cfg.label_padding_ratio * size_pt
 
         @attr.dataclass
         class AxisPosition:
@@ -990,9 +988,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             bottom=AxisPosition(0, distance_px, "bottom"),
             top=AxisPosition(1, -distance_px, "top"),
         )
-
-        pos_axes = (xpos.pos_axes, ypos.pos_axes)
-        offset_pt = (xpos.offset_px, ypos.offset_px)
 
         out: List["Text"] = []
         for label_text, ax in zip(labels, self._wave_to_mono_axes):
