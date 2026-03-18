@@ -901,8 +901,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
                 f"incorrect data to plot: {nplots} plots but {ndata} dummy_datas"
             )
 
-        # Draw waveform data
-        # Foreach wave
         for wave_idx, input in enumerate(inputs):
             wave_data = input.data
             freq_estimate = input.freq_estimate
@@ -911,16 +909,10 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
 
             color_by_pitch = self._line_params[wave_idx].color_by_pitch
 
-            # If we color notes by pitch, then on every frame,
-            # recompute the color based on current pitch.
-            # If no sound is detected, fall back to the default color.
-            # If we don't color notes by pitch,
-            # just keep the initial color and never overwrite it.
             if color_by_pitch:
                 fallback_color = self._line_params[wave_idx].color
                 color = freq_to_color(self.pitch_cmap, freq_estimate, fallback_color)
 
-            # Foreach chan
             for chan_idx, chan_data in enumerate(wave_data.T):
                 chan_line = wave_lines[chan_idx]
                 chan_line.set_ydata(chan_data)
@@ -932,7 +924,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             assert bool(stereo_bar) == bool(
                 stereo_levels
             ), f"wave {wave_idx}: plot={stereo_bar} != values={stereo_levels}"
-            if stereo_bar:
+            if not stereo_bar:
                 stereo_bar.set_range(*stereo_levels)
 
     def _add_xy_line_mono(
