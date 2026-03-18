@@ -760,11 +760,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             # It is no faster than below.
             ax.set_facecolor(self.transparent)
 
-            # Set border colors
-            for spine in ax.spines.values():  # type: Spine
-                spine.set_linewidth(cfg.grid_line_width)
-                spine.set_color(grid_color)
-
             def hide(key: str):
                 ax.spines[key].set_visible(False)
 
