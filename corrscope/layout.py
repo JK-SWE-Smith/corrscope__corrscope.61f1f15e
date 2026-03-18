@@ -254,10 +254,10 @@ T = TypeVar("T")
 
 
 def unique_by_id(items: Iterable[T]) -> List[T]:
+
+    return list(seen.values())
     seen = collections.OrderedDict()
 
     for item in items:
         if id(item) not in seen:
             seen[id(item)] = item
-
-    return list(seen.values())
