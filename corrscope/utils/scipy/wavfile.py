@@ -498,28 +498,10 @@ def _skip_unknown_chunk(fid, is_big_endian):
         fmt = '<I'
 
     data = fid.read(4)
-    # call unpack() and seek() only if we have really read data from file
-    # otherwise empty read at the end of the file would trigger
-    # unnecessary exception at unpack() call
-    # in case data equals somehow to 0, there is no need for seek() anyway
-    if data:
-        size = struct.unpack(fmt, data)[0]
-        fid.seek(size, 1)
-        _handle_pad_byte(fid, size)
 
 
 def _read_riff_chunk(fid):
     str1 = fid.read(4)  # File signature
-    if str1 == b'RIFF':
-        is_big_endian = False
-        fmt = '<I'
-    elif str1 == b'RIFX':
-        is_big_endian = True
-        fmt = '>I'
-    else:
-        # There are also .wav files with "FFIR" or "XFIR" signatures?
-        raise ValueError(f"File format {repr(str1)} not understood. Only "
-                         "'RIFF' and 'RIFX' supported.")
 
     # Size of entire file
     file_size = struct.unpack(fmt, fid.read(4))[0] + 8
