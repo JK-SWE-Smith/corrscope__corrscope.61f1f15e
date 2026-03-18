@@ -558,8 +558,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         if params.labels is not None:
             self.add_labels(params.labels)
 
-        self._artists = []
-
     _fig: "Figure"
 
     _artists: List["Artist"]
