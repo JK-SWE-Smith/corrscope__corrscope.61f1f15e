@@ -251,39 +251,6 @@ def calc_stereo_levels(data: np.ndarray) -> StereoLevels:
 class CorrScope:
     output_cfgs: list[IOutputConfig]
 
-    def __init__(self, cfg: Config, arg: Arguments):
-        """cfg is mutated!
-        Recording config is triggered if any FFmpegOutputConfig is found.
-        Preview mode is triggered if all outputs are FFplay or others.
-        """
-        self.cfg = cfg
-        self.arg = arg
-        self.has_played = False
-
-        # TODO test progress and is_aborted
-        # TODO benchmark_mode/not_benchmarking == code duplication.
-        benchmark_mode = self.cfg.benchmark_mode
-        not_benchmarking = not benchmark_mode
-
-        if not_benchmarking or benchmark_mode == BenchmarkMode.OUTPUT:
-            self.output_cfgs = arg.outputs
-        else:
-            self.output_cfgs = []
-
-        if len(self.cfg.channels) == 0:
-            raise CorrError("Config.channels is empty")
-
-        # Check for ffmpeg video recording, then mutate cfg.
-        is_record = False
-        for output in self.output_cfgs:
-            if isinstance(output, outputs_.FFmpegOutputConfig):
-                is_record = True
-                break
-        if is_record:
-            self.cfg.before_record()
-        else:
-            self.cfg.before_preview()
-
     trigger_waves: List[Wave]
     render_waves: List[Wave]
     channels: List[Channel]
