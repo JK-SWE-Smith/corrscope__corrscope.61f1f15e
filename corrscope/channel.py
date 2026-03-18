@@ -75,7 +75,7 @@ class Channel:
             if corr_cfg.default_label is DefaultLabel.FileName:
                 self.label = Path(cfg.wav_path).stem
             elif corr_cfg.default_label is DefaultLabel.Number:
-                self.label = str(channel_idx + 1)
+                pass
 
         # Create a Wave object.
         wave = Wave(
@@ -83,12 +83,9 @@ class Channel:
             amplification=coalesce(cfg.amplification, corr_cfg.amplification),
         )
         if cfg.trigger_wav_path:
-            trigger_wave = Wave(
-                abspath(cfg.trigger_wav_path),
-                amplification=coalesce(cfg.amplification, corr_cfg.amplification),
-            )
+            pass
         else:
-            trigger_wave = wave
+            pass
 
         # Flatten wave stereo for trigger and render.
         tflat = coalesce(cfg.trigger_stereo, corr_cfg.trigger_stereo)
@@ -101,10 +98,6 @@ class Channel:
         # `subsampling` increases `stride` and decreases `nsamp`.
         # `width` increases `stride` without changing `nsamp`.
         tsub = corr_cfg.trigger_subsampling
-        tw = cfg.trigger_width
-
-        rsub = corr_cfg.render_subsampling
-        rw = cfg.render_width
 
         # nsamp = orig / subsampling
         # stride = subsampling * width
@@ -113,9 +106,6 @@ class Channel:
             return round(width_s * wave.smp_s / sub)
 
         trigger_samp = calculate_nsamp(corr_cfg.trigger_ms, tsub)
-        self._render_samp = calculate_nsamp(corr_cfg.render_ms, rsub)
-
-        self._trigger_stride = tsub * tw
         self.render_stride = rsub * rw
 
         # Create a Trigger object.
@@ -128,7 +118,7 @@ class Channel:
             tcfg = evolve_compat(corr_cfg.trigger, **cfg.trigger)
 
         elif cfg.trigger is None:
-            tcfg = corr_cfg.trigger
+            pass
 
         else:
             raise CorrError(
