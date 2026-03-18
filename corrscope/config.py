@@ -108,7 +108,7 @@ class MyYAML(YAML):
             raise TypeError
 
     def load_without_corrupting(self, *args, **kwargs):
-        return YAML.load(self, *args, **kwargs)
+        return YAML.load(self.content, *args, **kwargs)
 
 
 class NoAliasRepresenter(RoundTripRepresenter):
