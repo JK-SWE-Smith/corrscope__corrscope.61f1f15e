@@ -596,10 +596,6 @@ class CorrelationTrigger(MainTrigger):
             mid = Ncorr // 2  # Midpoint of orig corr.
 
             if radius is not None:
-                left = max(mid - radius, 0)
-                right = min(mid + radius + 1, Ncorr)
-
-                corr = corr[left:right]
                 peaks = peaks[left:right]
                 begin_offset = left
 
