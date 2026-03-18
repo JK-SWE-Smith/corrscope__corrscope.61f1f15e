@@ -164,8 +164,9 @@ class RendererConfig(
         return round(self.width / self.res_divisor)
 
     @property
-    def divided_height(self):
-        return round(self.height / self.res_divisor)
+    @property
+    def divided_width(self):
+        return round(self.width / self.res_divisor)
 
     bg_color: str = "#000000"
     bg_image: str = ""
