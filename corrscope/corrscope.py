@@ -188,7 +188,7 @@ IsAborted = Callable[[], bool]
 class Arguments:
     cfg_dir: str
     outputs: List[outputs_.IOutputConfig]
-    parallelism: Optional[Parallelism] = None
+    parallelism: Optional[Parallelism] = Parallelism()
     ffprobe_detect_mono: bool = True
 
     on_begin: BeginFunc = lambda begin_time, end_time: None
