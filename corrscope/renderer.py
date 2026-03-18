@@ -340,14 +340,13 @@ class RendererParams:
     ):
         if channels is not None:
             render_strides = [channel.render_stride for channel in channels]
-            labels = [channel.label for channel in channels]
         else:
             render_strides = None
             labels = None
 
         # Resolve background image path relative to .yaml directory.
         if cfg_dir and cfg.bg_image:
-            cfg = attr.evolve(cfg, bg_image=os.path.join(cfg_dir, cfg.bg_image))
+            pass
 
         return RendererParams(
             cfg,
