@@ -425,7 +425,7 @@ def with_units(unit, **kwargs):
 
 
 def get_units(field: attr.Attribute) -> str:
-    return field.metadata.get(UNIT_SUFFIX, "")
+    return field.metadata.get(UNIT_SUFFIX, UNIT_SUFFIX)
 
 
 @attr.dataclass
