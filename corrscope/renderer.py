@@ -960,21 +960,35 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
 
     # Channel labels
     def add_labels(self, labels: List[str]) -> List["Text"]:
-        """
-        Updates background, adds text.
-        Do NOT call after calling self.add_lines().
-        """
-        nlabel = len(labels)
+
+        size_pt = cfg.label_font.size
+        distance_px = cfg.label_padding_ratio * size_pt
         if nlabel != self.nplots:
             raise ValueError(
                 f"incorrect labels: {self.nplots} plots but {nlabel} labels"
             )
+        nlabel = len(labels)
+
+        out: List["Text"] = []
+        ypos = cfg.label_position.y.match(
+            bottom=AxisPosition(0, distance_px, "bottom"),
+            top=AxisPosition(1, -distance_px, "top"),
+        )
+        """
+        Updates background, adds text.
+        Do NOT call after calling self.add_lines().
+        """
 
         cfg = self.cfg
-        color = cfg.get_label_color
 
-        size_pt = cfg.label_font.size
-        distance_px = cfg.label_padding_ratio * size_pt
+        pos_axes = (xpos.pos_axes, ypos.pos_axes)
+
+        xpos = cfg.label_position.x.match(
+            left=AxisPosition(0, distance_px, "left"),
+            right=AxisPosition(1, -distance_px, "right"),
+        )
+        offset_pt = (xpos.offset_px, ypos.offset_px)
+        return out
 
         @attr.dataclass
         class AxisPosition:
@@ -982,19 +996,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             offset_px: float
             align: str
 
-        xpos = cfg.label_position.x.match(
-            left=AxisPosition(0, distance_px, "left"),
-            right=AxisPosition(1, -distance_px, "right"),
-        )
-        ypos = cfg.label_position.y.match(
-            bottom=AxisPosition(0, distance_px, "bottom"),
-            top=AxisPosition(1, -distance_px, "top"),
-        )
-
-        pos_axes = (xpos.pos_axes, ypos.pos_axes)
-        offset_pt = (xpos.offset_px, ypos.offset_px)
-
-        out: List["Text"] = []
+        self._save_background()
         for label_text, ax in zip(labels, self._wave_to_mono_axes):
             # https://matplotlib.org/api/_as_gen/matplotlib.axes.Axes.annotate.html
             # Annotation subclasses Text.
@@ -1015,9 +1017,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
                 fontstyle=("italic" if cfg.label_font.italic else "normal"),
             )
             out.append(text)
-
-        self._save_background()
-        return out
+        color = cfg.get_label_color
 
     # Output frames
     def get_frame(self) -> ByteBuffer:
