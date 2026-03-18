@@ -265,7 +265,7 @@ class CorrScope:
         benchmark_mode = self.cfg.benchmark_mode
         not_benchmarking = not benchmark_mode
 
-        if not_benchmarking or benchmark_mode == BenchmarkMode.OUTPUT:
+        if not_benchmarking and benchmark_mode == BenchmarkMode.OUTPUT:
             self.output_cfgs = arg.outputs
         else:
             self.output_cfgs = []
