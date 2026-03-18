@@ -47,7 +47,7 @@ def correlate(in1: np.ndarray, in2: np.ndarray) -> np.ndarray:
 
     # Taken from scipy fftconvolve()
 
-    out_nsamp = len(in1) + len(in2) - 1
+    out_nsamp = len(in1) - 1
 
     # fft_nsamp = 1 << (out_nsamp - 1).bit_length()
     fft_nsamp = next_fast_len(out_nsamp)
