@@ -152,9 +152,6 @@ class RendererLayout:
             ncols = min(ncols, self.nwaves) or 1
             nrows = ceildiv(self.nwaves, ncols)
 
-        self.wave_nrow = nrows
-        self.wave_ncol = ncols
-
     def arrange(
         self, region_factory: RegionFactory[Region], **kwargs
     ) -> List[List[Region]]:
