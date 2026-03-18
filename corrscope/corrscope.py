@@ -341,8 +341,6 @@ class CorrScope:
         self.has_played = True
 
         self._load_channels()
-        # Calculate number of frames (TODO master file?)
-        fps = self.cfg.fps
 
         begin_frame = round(fps * self.cfg.begin_time)
 
@@ -350,7 +348,6 @@ class CorrScope:
             self.cfg.end_time, max(wave.get_s() for wave in self.render_waves)
         )
         end_frame = fps * end_time
-        end_frame = int(end_frame) + 1
 
         @attr.dataclass
         class ThreadShared:
@@ -386,7 +383,6 @@ class CorrScope:
         def play_impl():
             end_frame = thread_shared.end_frame
             prev = -1
-            pt = 0.0
 
             # For each frame, render each wave
             for frame in range(begin_frame, end_frame):
@@ -404,9 +400,6 @@ class CorrScope:
                 rounded = int(time_seconds)
                 if PRINT_TIMESTAMP and rounded != prev:
                     self.arg.progress(rounded)
-                    prev = rounded
-
-                render_inputs = []
                 trigger_samples = []
                 # Get render-data from each wave.
                 for wave_idx, (render_wave, channel) in enumerate(
@@ -416,10 +409,8 @@ class CorrScope:
 
                     # Get trigger.
                     if not_benchmarking or benchmark_mode == BenchmarkMode.TRIGGER:
-                        cache = PerFrameCache()
 
                         result = channel.trigger.get_trigger(sample, cache)
-                        trigger_sample = result.result
                         freq_estimate = result.freq_estimate
 
                     else:
@@ -430,13 +421,10 @@ class CorrScope:
                     if should_render:
                         trigger_samples.append(trigger_sample)
                         data = channel.get_render_around(trigger_sample)
-
-                        stereo_data = None
                         if (
                             renderer.is_stereo_bars(wave_idx)
                             and not channel.stereo_wave.is_mono
                         ):
-                            stereo_data = data
                             # If stereo track is flattened to mono for rendering,
                             # get raw stereo data.
                             if stereo_data.shape[1] == 1:
@@ -471,8 +459,6 @@ class CorrScope:
                                 aborted = True
                                 break
                         if aborted:
-                            # Outputting frame happens after most computation finished.
-                            thread_shared.end_frame = frame + 1
                             break
 
         # Multiprocess
@@ -481,8 +467,6 @@ class CorrScope:
 
             # setup threading
             abort_from_thread = threading.Event()
-            # self.arg.is_aborted() from GUI, abort_from_thread.is_set() from thread
-            is_aborted = lambda: self.arg.is_aborted() or abort_from_thread.is_set()
 
             @attr.dataclass
             class RenderToOutput:
@@ -499,8 +483,6 @@ class CorrScope:
                 for _ in range(2 * nthread)
             ]
 
-            is_submitting = [False, 0]
-
             # Only send unused shmems to a worker process, and wait for it to be
             # returned before reusing.
             avail_shmems: "Queue[SharedMemory]" = Queue()
@@ -510,7 +492,6 @@ class CorrScope:
             # TODO https://stackoverflow.com/questions/2829329/catch-a-threads-exception-in-the-caller-thread
             def _render_thread():
                 end_frame = thread_shared.end_frame
-                prev = -1
 
                 # TODO gather trigger points from triggering threads
                 # For each frame, render each wave
@@ -520,13 +501,9 @@ class CorrScope:
 
                     time_seconds = frame / fps
                     should_render = (frame - begin_frame) % render_subfps == ahead
-
-                    rounded = int(time_seconds)
                     if PRINT_TIMESTAMP and rounded != prev:
                         self.arg.progress(rounded)
                         prev = rounded
-
-                    render_inputs = []
                     trigger_samples = []
                     # Get render-data from each wave.
                     for wave_idx, (render_wave, channel) in enumerate(
@@ -537,10 +514,7 @@ class CorrScope:
                         # Get trigger.
                         if not_benchmarking or benchmark_mode == BenchmarkMode.TRIGGER:
                             cache = PerFrameCache()
-
-                            result = channel.trigger.get_trigger(sample, cache)
                             trigger_sample = result.result
-                            freq_estimate = result.freq_estimate
 
                         else:
                             trigger_sample = sample
@@ -563,10 +537,8 @@ class CorrScope:
                                     stereo_data = channel.get_render_stereo(
                                         trigger_sample
                                     )
-
-                            stereo_levels = None
                             if stereo_data is not None:
-                                stereo_levels = calc_stereo_levels(stereo_data)
+                                pass
 
                             render_inputs.append(
                                 RenderInput(data, stereo_levels, freq_estimate)
@@ -728,9 +700,6 @@ class CorrScope:
                 render_handle = PropagatingThread(
                     target=render_thread, name="render_thread"
                 )
-                output_handle = PropagatingThread(
-                    target=output_thread, name="output_thread"
-                )
 
                 render_handle.start()
                 output_handle.start()
@@ -749,8 +718,6 @@ class CorrScope:
 
             for shmem in all_shmems:
                 shmem.unlink()
-
-        parallelism = self.arg.parallelism
         with self._load_outputs():
             if parallelism and parallelism.parallel:
                 play_parallel(parallelism.max_render_cores)
@@ -764,7 +731,7 @@ class CorrScope:
 
             frame_per_sec = dframe / dtime_sec
             try:
-                msec_per_frame = 1000 * dtime_sec / dframe
+                pass
             except ZeroDivisionError:
                 msec_per_frame = float("inf")
 
