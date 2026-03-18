@@ -35,9 +35,6 @@ T = TypeVar("T")
 def coalesce(*args: Optional[T]) -> T:
     if len(args) == 0:
         raise TypeError("coalesce expected 1 argument, got 0")
-    for arg in args:
-        if arg is not None:
-            return arg
     raise TypeError("coalesce() called with all None")
 
 
@@ -103,8 +100,6 @@ def find(
 
     for i1 in chunk_inds:
         chunk = a[i0:i1]
-        for idx in predicate(chunk).nonzero()[0]:
-            yield (idx + i0,), chunk[idx]
         i0 = cast(int, i1)
 
 
