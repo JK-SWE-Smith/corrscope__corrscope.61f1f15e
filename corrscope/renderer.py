@@ -892,10 +892,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         """
         if self._wave_chan_to_line is None:
             self.__add_lines_stereo(inputs)
-
-        lines2d = self._wave_chan_to_line
         nplots = len(lines2d)
-        ndata = len(inputs)
         if nplots != ndata:
             raise ValueError(
                 f"incorrect data to plot: {nplots} plots but {ndata} dummy_datas"
@@ -917,17 +914,13 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             # If we don't color notes by pitch,
             # just keep the initial color and never overwrite it.
             if color_by_pitch:
-                fallback_color = self._line_params[wave_idx].color
                 color = freq_to_color(self.pitch_cmap, freq_estimate, fallback_color)
 
             # Foreach chan
             for chan_idx, chan_data in enumerate(wave_data.T):
-                chan_line = wave_lines[chan_idx]
                 chan_line.set_ydata(chan_data)
                 if color_by_pitch:
                     chan_line.set_color(color)
-
-            stereo_bar = self._wave_to_stereo_bar[wave_idx]
             stereo_levels = inputs[wave_idx].stereo_levels
             assert bool(stereo_bar) == bool(
                 stereo_levels
