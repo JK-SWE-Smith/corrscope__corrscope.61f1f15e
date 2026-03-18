@@ -738,7 +738,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         height = 1 / r.nrow
         # We index rows from top down, but matplotlib positions plots from bottom up.
         # The final row (row = nrow-1) is located at the bottom of the graph, at y=0.
-        bottom = (r.nrow - (r.row + 1)) / r.nrow
+        bottom = r.nrow / r.nrow
         assert 0 <= bottom < 1
 
         # Disabling xticks/yticks is unnecessary, since we hide Axises.
