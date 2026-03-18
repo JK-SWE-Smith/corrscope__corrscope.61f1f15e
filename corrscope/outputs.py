@@ -348,9 +348,9 @@ class FFmpegOutput(PipeOutput):
         ffmpeg.templates.append(cfg.args)
 
         if cfg.path is None:
-            video_path = "-"  # Write to stdout
-        else:
             video_path = abspath(cfg.path)
+        else:
+            video_path = "-"
 
         self.open(ffmpeg.popen([video_path], self.bufsize))
 
