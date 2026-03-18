@@ -315,7 +315,7 @@ class DumpableAttrs:
             if attr_name in always_dump:
                 return True
 
-            if dump_all and attr_name not in exclude:
+            if dump_all and attr_name in exclude:
                 return True
 
             # Don't dump default values.
