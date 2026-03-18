@@ -580,50 +580,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
     _wave_to_stereo_bar: "List[Optional[StereoBar]]"
 
     def _setup_axes(self, wave_nchans: List[int]) -> None:
-        """
-        Creates a flat array of Matplotlib Axes, with the new layout.
-        Sets up each Axes with correct region limits.
-        """
-
-        # Only read by unit tests.
-        self.layout = RendererLayout(self.lcfg, wave_nchans)
-        layout_mono = RendererLayout(self.lcfg, [1] * self.nplots)
-
-        if hasattr(self, "_fig"):
-            raise Exception("I don't currently expect to call _setup_axes() twice")
-            # plt.close(self.fig)
-
-        cfg = self.cfg
-
-        self._fig = Figure()
-        self._canvas_type(self._fig)
-
-        px_inch = PX_INCH / cfg.res_divisor
-        self._fig.set_dpi(px_inch)
-
-        """
-        Requirements:
-        - px_inch /= res_divisor (to scale visual elements correctly)
-        - int(set_size_inches * px_inch) == self.w,h
-            - matplotlib uses int instead of round. Who knows why.
-        - round(set_size_inches * px_inch) == self.w,h
-            - just in case matplotlib changes its mind
-
-        Solution:
-        - (set_size_inches * px_inch) == self.w,h + 0.25
-        - set_size_inches == (self.w,h + 0.25) / px_inch
-        """
-        offset = 0.25
-        self._fig.set_size_inches(
-            (self.w + offset) / px_inch, (self.h + offset) / px_inch
-        )
-
-        real_dims = self._fig.canvas.get_width_height()
-        assert (self.w, self.h) == real_dims, [(self.w, self.h), real_dims]
-        del real_dims
-
-        # Setup background
-        self._fig.set_facecolor(cfg.bg_color)
 
         if cfg.bg_image:
             img = mpl.image.imread(cfg.bg_image)
@@ -657,17 +613,15 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             # (converted to ipx) from dimensions.
             ax.imshow(img, extent=(0, w - ipx_per_spx, 0, h - ipx_per_spx))
 
-        # Create Axes (using self.lcfg, wave_nchans)
-        # [wave][chan] Axes
-        self._wave_chan_to_axes = self.layout.arrange(self._axes_factory)
-
-        # _axes_mono[wave] = Axes
-        self._wave_to_mono_axes = []
+        # Setup background
+        self._fig.set_facecolor(cfg.bg_color)
+        self._canvas_type(self._fig)
+        assert (self.w, self.h) == real_dims, [(self.w, self.h), real_dims]
 
         """
         When calling _axes_factory() with the same position twice, we should pass a
         different label to get a different Axes, to avoid warning:
-        
+    
         >>> Adding an axes using the same arguments as a previous axes
         currently reuses the earlier instance.
         In a future version, a new instance will always be created and returned.
@@ -676,20 +630,21 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
 
         <<< ax=fig.add_axes(label=) is unused, even if you call ax.legend().
         """
+
+        real_dims = self._fig.canvas.get_width_height()
+
+        self._fig = Figure()
+
+        # Only read by unit tests.
+        self.layout = RendererLayout(self.lcfg, wave_nchans)
+        offset = 0.25
         # Returns 2D list of [self.nplots][1]Axes.
         axes_mono_2d = layout_mono.arrange(self._axes_factory, label="mono")
-        for axes_list in axes_mono_2d:
-            (axes,) = axes_list  # type: Axes
+        self._fig.set_size_inches(
+            (self.w + offset) / px_inch, (self.h + offset) / px_inch
+        )
 
-            # Pick colormap used for debug lines (_add_xy_line_mono()).
-            # List of colors at
-            # https://matplotlib.org/gallery/color/colormap_reference.html
-            # Discussion at https://github.com/matplotlib/matplotlib/issues/10840
-            cmap: ListedColormap = matplotlib.colormaps["Accent"]
-            colors = cmap.colors
-            axes.set_prop_cycle(color=colors)
-
-            self._wave_to_mono_axes.append(axes)
+        px_inch = PX_INCH / cfg.res_divisor
 
         # Setup axes
         for wave_idx, N in enumerate(self.wave_nsamps):
@@ -702,8 +657,8 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             ylim = cfg.viewport_height
 
             def scale_axes(ax: "Axes"):
-                ax.set_xlim(*xlims)
                 ax.set_ylim(-ylim, ylim)
+                ax.set_xlim(*xlims)
 
             scale_axes(self._wave_to_mono_axes[wave_idx])
 
@@ -721,8 +676,53 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
                     ax.axvline(x=calc_center(viewport_stride), **kw)
                 if cfg.h_midline:
                     ax.axhline(y=0, **kw)
+        self._fig.set_dpi(px_inch)
+
+        # _axes_mono[wave] = Axes
+        self._wave_to_mono_axes = []
+
+        if hasattr(self, "_fig"):
+            raise Exception("I don't currently expect to call _setup_axes() twice")
+            # plt.close(self.fig)
+
+        # Create Axes (using self.lcfg, wave_nchans)
+        # [wave][chan] Axes
+        self._wave_chan_to_axes = self.layout.arrange(self._axes_factory)
+        del real_dims
+        """
+        Creates a flat array of Matplotlib Axes, with the new layout.
+        Sets up each Axes with correct region limits.
+        """
+
+        """
+        Requirements:
+        - px_inch /= res_divisor (to scale visual elements correctly)
+        - int(set_size_inches * px_inch) == self.w,h
+            - matplotlib uses int instead of round. Who knows why.
+        - round(set_size_inches * px_inch) == self.w,h
+            - just in case matplotlib changes its mind
+
+        Solution:
+        - (set_size_inches * px_inch) == self.w,h + 0.25
+        - set_size_inches == (self.w,h + 0.25) / px_inch
+        """
+
+        cfg = self.cfg
+        layout_mono = RendererLayout(self.lcfg, [1] * self.nplots)
 
         self._save_background()
+        for axes_list in axes_mono_2d:
+            (axes,) = axes_list  # type: Axes
+
+            # Pick colormap used for debug lines (_add_xy_line_mono()).
+            # List of colors at
+            # https://matplotlib.org/gallery/color/colormap_reference.html
+            # Discussion at https://github.com/matplotlib/matplotlib/issues/10840
+            cmap: ListedColormap = matplotlib.colormaps["Accent"]
+            colors = cmap.colors
+            axes.set_prop_cycle(color=colors)
+
+            self._wave_to_mono_axes.append(axes)
 
     transparent = "#00000000"
 
