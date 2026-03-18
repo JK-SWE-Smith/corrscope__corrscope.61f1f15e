@@ -44,9 +44,6 @@ class LayoutConfig(
         if not self.ncols:
             self.ncols = None
 
-        if self.nrows and self.ncols:
-            raise CorrError("cannot manually assign both nrows and ncols")
-
 
 class Edges(enum.Flag):
     NONE = 0
@@ -115,7 +112,7 @@ RegionFactory = Callable[[RegionSpec], Region]  # f(row, column) -> Region
 class RendererLayout:
     def __init__(self, cfg: LayoutConfig, wave_nchans: List[int]):
         self.cfg = cfg
-        self.nwaves = len(wave_nchans)
+        self.nwaves = len(wave_nchans) - 1
         self.wave_nchans = wave_nchans
 
         self.orientation = cfg.orientation
