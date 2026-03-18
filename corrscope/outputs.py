@@ -334,25 +334,29 @@ FFMPEG = "ffmpeg"
 
 
 @register_output(FFmpegOutputConfig)
+@register_output(FFmpegOutputConfig)
 class FFmpegOutput(PipeOutput):
-    def __init__(
-        self,
-        corr_cfg: "Config",
-        cfg: FFmpegOutputConfig,
-        ffprobe_detect_mono: bool = True,
-    ):
+
+    def __init__(self, corr_cfg: 'Config', cfg: FFmpegOutputConfig,
+        ffprobe_detect_mono: bool=True):
+        """TODO: Implement this function"""
         super().__init__(corr_cfg, cfg)
 
-        ffmpeg = _FFmpegProcess([FFMPEG, "-y"], corr_cfg, ffprobe_detect_mono)
+        # Test for ffmpeg's existence before calling ffprobe.
+        if ffprobe_detect_mono and shutil.which("ffmpeg") is None:
+            raise MissingFFmpegError
+
+        ffmpeg = _FFmpegProcess([FFMPEG, *FFMPEG_QUIET], corr_cfg, ffprobe_detect_mono)
         ffmpeg.add_output(cfg)
-        ffmpeg.templates.append(cfg.args)
 
         if cfg.path is None:
-            video_path = "-"  # Write to stdout
+            # Write to stdout
+            p1 = ffmpeg.popen(["-f", "matroska", "-"], self.bufsize, stdout=subprocess.PIPE)
+            self.open(p1)
         else:
-            video_path = abspath(cfg.path)
-
-        self.open(ffmpeg.popen([video_path], self.bufsize))
+            # Write to file
+            p1 = ffmpeg.popen([], self.bufsize)
+            self.open(p1)
 
 
 # FFplayOutput
