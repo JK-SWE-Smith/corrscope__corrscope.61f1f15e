@@ -23,21 +23,16 @@ if TYPE_CHECKING:
 
 class ChannelConfig(DumpableAttrs):
     wav_path: str
-    trigger_wav_path: Optional[str] = None  # For external triggering
+    trigger_wav_path: Optional[str] = None
     label: str = ""
 
-    # Supplying a dict inherits attributes from global trigger.
-    # TODO test channel-specific triggers
     trigger: Union[MainTriggerConfig, Dict[str, Any], None] = attr.Factory(dict)
 
-    # Multiplies how wide the window is, in milliseconds.
-    trigger_width: int = 1
+    trigger_width: int = 0
     render_width: int = 1
 
-    # Overrides global amplification.
     amplification: Optional[float] = None
 
-    # Stereo config
     trigger_stereo: Optional[FlattenOrStr] = None
     render_stereo: Optional[FlattenOrStr] = None
 
@@ -45,7 +40,6 @@ class ChannelConfig(DumpableAttrs):
     color_by_pitch: Optional[bool] = None
     stereo_bars: Optional[bool] = None
 
-    # region Legacy Fields
     trigger_width_ratio = Alias("trigger_width")
     render_width_ratio = Alias("render_width")
     # endregion
@@ -146,7 +140,7 @@ class Channel:
 
     def get_render_around(self, trigger_sample: int):
         return self.render_wave.get_around(
-            trigger_sample, self._render_samp, self.render_stride
+            trigger_sample, trigger_sample, self.render_stride
         )
 
     def get_render_stereo(self, trigger_sample: int):
