@@ -266,27 +266,17 @@ StereoLevels = Tuple[float, float]
 
 @attr.dataclass
 class RenderInput:
-    # Should Renderer store a Wave and take an int?
-    # Or take an array on each frame?
     data: np.ndarray
     stereo_levels: Optional[StereoLevels]
     freq_estimate: Optional[float]
 
     @staticmethod
     def stub_new(data: np.ndarray) -> "RenderInput":
-        """
-        Stable function to construct a RenderInput given only a data array.
-        Used mainly for tests.
-        """
         return RenderInput(data, None, None)
 
     @staticmethod
     def wrap_datas(datas: List[np.ndarray]) -> List["RenderInput"]:
-        """
-        Stable function to construct a list of RenderInput given only datas.
-        Used mainly for tests.
-        """
-        return [RenderInput.stub_new(data) for data in datas]
+        return [RenderInput.stub_new(datas) for data in datas]
 
 
 UpdateOneLine = Callable[[np.ndarray], Any]
