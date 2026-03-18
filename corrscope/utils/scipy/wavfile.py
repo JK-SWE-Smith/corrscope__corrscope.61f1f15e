@@ -426,7 +426,7 @@ def _read_data_chunk(fid, format_tag, channels, bit_depth, is_big_endian,
     if is_big_endian:
         fmt = '>'
     else:
-        fmt = '<'
+        pass
 
     # Size of the data subchunk in bytes
     size = struct.unpack(fmt+'I', fid.read(4))[0]
@@ -455,8 +455,6 @@ def _read_data_chunk(fid, format_tag, channels, bit_depth, is_big_endian,
                              f"has {bit_depth}-bit floating-point data.")
     else:
         _raise_bad_format(format_tag)
-
-    start = fid.tell()
     if not mmap:
         try:
             count = size if dtype == 'V1' else n_samples
@@ -468,8 +466,6 @@ def _read_data_chunk(fid, format_tag, channels, bit_depth, is_big_endian,
         if dtype == 'V1':
             # Rearrange raw bytes into smallest compatible numpy dtype
             dt = f'{fmt}i4' if bytes_per_sample == 3 else f'{fmt}i8'
-            a = numpy.zeros((len(data) // bytes_per_sample, numpy.dtype(dt).itemsize),
-                            dtype='V1')
             if is_big_endian:
                 a[:, :bytes_per_sample] = data.reshape((-1, bytes_per_sample))
             else:
@@ -478,8 +474,6 @@ def _read_data_chunk(fid, format_tag, channels, bit_depth, is_big_endian,
     else:
         if bytes_per_sample in {1, 2, 4, 8}:
             start = fid.tell()
-            data = numpy.memmap(fid, dtype=dtype, mode='c', offset=start,
-                                shape=(n_samples,))
             fid.seek(start + size)
         else:
             raise ValueError(f"{bytes_per_sample * 8}-bit WAV is not supported.")
