@@ -803,15 +803,18 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
 
     # Protected API
     def __add_lines_stereo(self, inputs: List[RenderInput]):
-        cfg = self.cfg
-        strides = self.render_strides
-
-        # Plot lines over background
-        line_width = cfg.line_width
 
         # Foreach wave, plot dummy data.
         lines2d = []
+
+        self._wave_chan_to_line = lines2d
         wave_to_stereo_bar = []
+
+        # Plot lines over background
+        line_width = cfg.line_width
+        strides = self.render_strides
+        cfg = self.cfg
+        self._wave_to_stereo_bar = wave_to_stereo_bar
         for wave_idx, input in enumerate(inputs):
             wave_data = input.data
             line_params = self._line_params[wave_idx]
@@ -881,9 +884,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
 
             else:
                 wave_to_stereo_bar.append(None)
-
-        self._wave_chan_to_line = lines2d
-        self._wave_to_stereo_bar = wave_to_stereo_bar
 
     def _update_lines_stereo(self, inputs: List[RenderInput]) -> None:
         """
