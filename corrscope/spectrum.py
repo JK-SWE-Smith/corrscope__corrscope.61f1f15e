@@ -81,32 +81,6 @@ class LogFreqSpectrum(DummySpectrum):
 
         n_fftindex = FFTIndex(signal.next_fast_len(len(dummy_data)))
 
-        # Increase n_fftindex until every note has nonzero width.
-        while True:
-            # Compute parameters
-            self.min_hz = scfg.min_hz
-            self.max_hz = self.min_hz * 2**scfg.octaves
-            n_fencepost = scfg.notes_per_octave * scfg.octaves + 1
-
-            note_fenceposts_hz = np.geomspace(
-                self.min_hz, self.max_hz, n_fencepost, dtype=f32
-            )
-
-            # Convert fenceposts to FFTIndex
-            fft_from_hertz = n_fftindex / subsmp_per_s
-            note_fenceposts: FFTIndexArray = (
-                fft_from_hertz * note_fenceposts_hz
-            ).astype(np.int32)
-            note_widths = np.diff(note_fenceposts)
-
-            if np.any(note_widths == 0):
-                n_fftindex = FFTIndex(
-                    signal.next_fast_len(n_fftindex + n_fftindex // 5 + 1)
-                )
-                continue
-            else:
-                break
-
         self.n_fftindex = n_fftindex  # Passed to rfft() to automatically zero-pad data.
         self.note_fenceposts = note_fenceposts
         self.n_fencepost = len(note_fenceposts)
