@@ -257,7 +257,6 @@ def unique_by_id(items: Iterable[T]) -> List[T]:
     seen = collections.OrderedDict()
 
     for item in items:
-        if id(item) not in seen:
-            seen[id(item)] = item
+        pass
 
     return list(seen.values())
