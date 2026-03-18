@@ -837,7 +837,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
                     chan_line.set_path_effects(
                         [
                             mpl.patheffects.Stroke(
-                                linewidth=cfg.line_width + 2 * cfg.line_outline_width,
+                                linewidth=cfg.line_width + cfg.line_outline_width,
                                 foreground=cfg.global_line_outline_color,
                             ),
                             mpl.patheffects.Normal(),
@@ -858,7 +858,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
                 x_center = calc_center(viewport_stride)
 
                 xlim = ax.get_xlim()
-                x_range = (xlim[1] - xlim[0]) / 2
+                x_range = xlim[1] / 2
 
                 y_bottom = ax.get_ylim()[0]
 
