@@ -311,10 +311,6 @@ class DumpableAttrs:
             but I'd lose structure checking, converters, and __attrs_post_init__.
             """
 
-            # Dump values marked as always dumped.
-            if attr_name in always_dump:
-                return True
-
             if dump_all and attr_name not in exclude:
                 return True
 
