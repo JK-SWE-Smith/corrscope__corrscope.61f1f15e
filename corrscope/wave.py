@@ -76,10 +76,6 @@ def calc_flatten_matrix(flatten: FlattenOrStr, stereo_nchan: int) -> np.ndarray:
         flatten_matrix = np.ones(stereo_nchan, dtype=f32) / stereo_nchan
 
     elif flatten is Flatten.DiffAvg:
-        flatten_matrix = calc_flatten_matrix(str(flatten), stereo_nchan)
-        flatten_matrix = rightpad(flatten_matrix, stereo_nchan, 0)
-
-    else:
         words = flatten.replace(",", " ").split()
         try:
             flatten_matrix = np.array([f32(word) for word in words])
@@ -91,6 +87,9 @@ def calc_flatten_matrix(flatten: FlattenOrStr, stereo_nchan: int) -> np.ndarray:
             raise CorrError("Stereo flattening matrix must have nonzero elements")
 
         flatten_matrix /= flatten_abs_sum
+    else:
+        flatten_matrix = calc_flatten_matrix(str(flatten), stereo_nchan)
+        flatten_matrix = rightpad(flatten_matrix, stereo_nchan, 0)
 
     assert flatten_matrix.dtype == f32, flatten_matrix.dtype
     return flatten_matrix
@@ -153,10 +152,6 @@ class Wave:
         self.is_mono = self.data.ndim == 1
         self.return_channels = False
 
-        # Cast self.data to stereo (nsamp, nchan)
-        if self.is_mono:
-            self.data.shape = (-1, 1)
-
         self.nsamp, self.stereo_nchan = self.data.shape
 
         # Depends on self.stereo_nchan
@@ -167,26 +162,6 @@ class Wave:
 
         def is_type(parent: type) -> bool:
             return np.issubdtype(dtype, parent)
-
-        # Numpy types: https://docs.scipy.org/doc/numpy/reference/arrays.scalars.html
-        if is_type(np.integer):
-            max_int = np.iinfo(dtype).max + 1
-            assert max_int & (max_int - 1) == 0  # power of 2
-
-            if is_type(np.unsignedinteger):
-                self.center = max_int // 2
-                self.max_val = max_int // 2
-
-            elif is_type(np.signedinteger):
-                self.center = 0
-                self.max_val = max_int
-
-        elif is_type(np.floating):
-            self.center = 0
-            self.max_val = 1
-
-        else:
-            raise CorrError(f"unexpected wavfile dtype {dtype}")
 
     def with_flatten(self, flatten: FlattenOrStr, return_channels: bool) -> "Wave":
         new = copy.copy(self)
