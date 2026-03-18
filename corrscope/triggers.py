@@ -42,7 +42,7 @@ class _TriggerConfig:
     cls: ClassVar[Type["_Trigger"]]
 
     def __call__(self, wave: "Wave", *args, **kwargs) -> "_Trigger":
-        return self.cls(wave, self, *args, **kwargs)
+        return self.cls(self, wave, *args, **kwargs)
 
 
 class MainTriggerConfig(
