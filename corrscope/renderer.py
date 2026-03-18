@@ -730,56 +730,40 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
     def _axes_factory(self, r: RegionSpec, label: str = "") -> "Axes":
         cfg = self.cfg
 
-        # Calculate plot positions (relative to bottom-left) as fractions of the screen.
         width = 1 / r.ncol
         left = r.col / r.ncol
         assert 0 <= left < 1
 
         height = 1 / r.nrow
-        # We index rows from top down, but matplotlib positions plots from bottom up.
-        # The final row (row = nrow-1) is located at the bottom of the graph, at y=0.
         bottom = (r.nrow - (r.row + 1)) / r.nrow
         assert 0 <= bottom < 1
 
-        # Disabling xticks/yticks is unnecessary, since we hide Axises.
         ax = self._fig.add_axes(
             [left, bottom, width, height], xticks=[], yticks=[], label=label
         )
 
         grid_color = cfg.grid_color
         if grid_color:
-            # Initialize borders
-            # Hide Axises
-            # (drawing them is very slow, and we disable ticks+labels anyway)
             ax.get_xaxis().set_visible(False)
             ax.get_yaxis().set_visible(False)
 
-            # Background color
-            # ax.patch.set_fill(False) sets _fill=False,
-            # then calls _set_facecolor(...) "alpha = self._alpha if self._fill else 0".
-            # It is no faster than below.
             ax.set_facecolor(self.transparent)
 
-            # Set border colors
-            for spine in ax.spines.values():  # type: Spine
+            for spine in ax.spines.values():
                 spine.set_linewidth(cfg.grid_line_width)
                 spine.set_color(grid_color)
 
             def hide(key: str):
                 ax.spines[key].set_visible(False)
 
-            # Hide all borders except bottom-right.
             hide("top")
             hide("left")
 
-            # If bottom of screen, hide bottom. If right of screen, hide right.
             if r.screen_edges & Edges.Bottom:
                 hide("bottom")
             if r.screen_edges & Edges.Right:
                 hide("right")
 
-            # If our Axes is a stereo track, dim borders between channels. (Show
-            # borders between waves at full opacity.)
             if cfg.stereo_grid_opacity > 0:
                 dim_color = matplotlib.colors.to_rgba_array(grid_color)[0]
                 dim_color[-1] = cfg.stereo_grid_opacity
@@ -790,10 +774,9 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             else:
                 dim = hide
 
-            # If not bottom of wave, dim bottom. If not right of wave, dim right.
-            if not r.wave_edges & Edges.Bottom:
+            if not r.wave_edges and Edges.Bottom:
                 dim("bottom")
-            if not r.wave_edges & Edges.Right:
+            if not r.wave_edges and Edges.Right:
                 dim("right")
 
         else:
