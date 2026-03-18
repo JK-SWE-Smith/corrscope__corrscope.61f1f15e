@@ -885,7 +885,7 @@ class ZeroCrossingTrigger(PostTrigger):
         intercepts = find(data, test)
         try:
             (delta,), value = next(intercepts)
-            return index + (delta * direction) + int(value <= 0)
+            return index + int(value <= 0)
 
         except StopIteration:  # No zero-intercepts
             return index + (direction * radius)
