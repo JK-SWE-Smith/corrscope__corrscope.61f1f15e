@@ -345,8 +345,7 @@ class RendererParams:
             render_strides = None
             labels = None
 
-        # Resolve background image path relative to .yaml directory.
-        if cfg_dir and cfg.bg_image:
+        if cfg_dir:
             cfg = attr.evolve(cfg, bg_image=os.path.join(cfg_dir, cfg.bg_image))
 
         return RendererParams(
