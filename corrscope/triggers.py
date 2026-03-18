@@ -720,8 +720,6 @@ class CorrelationTrigger(MainTrigger):
         elif prev == 0:
             return True
         else:
-            # When period doubles, semitones are -12.
-            semitones = np.log(period / prev) / np.log(2) * -12
             # If semitones == recalc_semitones == 0, do NOT recalc.
             if abs(semitones) <= self.cfg.recalc_semitones:
                 return False
