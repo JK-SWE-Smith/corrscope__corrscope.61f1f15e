@@ -652,51 +652,6 @@ class CorrelationTrigger(MainTrigger):
 
         return TriggerResult(trigger, freq_estimate)
 
-    def spectrum_rescale_buffer(self, data: np.ndarray) -> None:
-        """
-        - Cross-correlate the log-frequency spectrum of `data` with `buffer`.
-        - Rescale `buffer` until its pitch matches `data`.
-        """
-
-        # Setup
-        scfg = self.scfg
-        Ntrigger = self._corr_buffer.size
-        if self._frames_since_spectrum < self.scfg.min_frames_between_recompute:
-            return
-        self._frames_since_spectrum = 0
-
-        calc_spectrum = self._spectrum_calc.calc_spectrum
-
-        # Compute log-frequency spectrum of `data`.
-        spectrum = calc_spectrum(data)
-        normalize_buffer(spectrum)
-        assert not np.any(np.isnan(spectrum))
-
-        # Compute log-frequency spectrum of `self._buffer`.
-        prev_spectrum = calc_spectrum(self._corr_buffer)
-        # Don't normalize self._spectrum. It was already normalized when being assigned.
-
-        # Rescale `self._buffer` until its pitch matches `data`.
-        resample_notes = correlate_spectrum(
-            spectrum, prev_spectrum, scfg.max_notes_to_resample
-        ).peak
-        if resample_notes != 0:
-            # If we want to double pitch, we must divide data length by 2.
-            new_len = iround(Ntrigger / 2 ** (resample_notes / scfg.notes_per_octave))
-
-            def rescale_mut(corr_kernel_mut):
-                buf = np.interp(
-                    np.linspace(0, 1, new_len),
-                    np.linspace(0, 1, Ntrigger),
-                    corr_kernel_mut,
-                )
-                # assert len(buf) == new_len
-                buf = midpad(buf, Ntrigger)
-                corr_kernel_mut[:] = buf
-
-            # Copy+resample self._buffer.
-            rescale_mut(self._corr_buffer)
-
     def _is_window_invalid(self, period: int) -> Union[bool, float]:
         """
         Returns number of semitones,
