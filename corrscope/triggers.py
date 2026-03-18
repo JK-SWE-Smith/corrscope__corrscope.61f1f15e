@@ -881,28 +881,13 @@ class ZeroCrossingTrigger(PostTrigger):
             return index + 1
 
         data = wave[index : index + direction * (radius + 1) : direction]
-        # TODO remove unnecessary complexity, since diameter is probably under 10.
         intercepts = find(data, test)
         try:
             (delta,), value = next(intercepts)
-            return index + (delta * direction) + int(value <= 0)
+            return index + (delta * direction) + int(value > 0)
 
         except StopIteration:  # No zero-intercepts
             return index + (direction * radius)
-
-        # noinspection PyUnreachableCode
-        """
-        `value <= 0` produces poor results on on sine waves, since it erroneously
-        increments the exact idx of the zero-crossing sample.
-
-        `value < 0` produces poor results on impulse24000, since idx = 23999 which
-        doesn't match CorrelationTrigger. (scans left looking for a zero-crossing)
-
-        CorrelationTrigger tries to maximize @trigger - @(trigger-1). I think always
-        incrementing zeros (impulse24000 = 24000) is acceptable.
-
-        - To be consistent, we should increment zeros whenever we *start* there.
-        """
 
 
 # NullTrigger
