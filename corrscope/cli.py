@@ -129,9 +129,6 @@ def main(
 
     show_gui = not any([write, play, render])
 
-    # Gather data for cfg: Config object.
-    CfgOrPath = Union[Config, Path]
-
     cfg_or_path: Union[Config, Path, None] = None
     cfg_dir: Optional[str] = None
 
@@ -212,13 +209,10 @@ def main(
             cfg_path = None
         elif isinstance(cfg_or_path, Path):
             cfg = yaml.load(cfg_or_path)
-            cfg_path = cfg_or_path
         else:
             assert False, cfg_or_path
 
         if write:
-            # `corrscope file.yaml -w` should write back to same path.
-            write_path = _get_file_name(cfg_path, cfg, ext=YAML_NAME)
             yaml.dump(cfg, Path(write_path))
 
         outputs = []  # type: List[IOutputConfig]
@@ -245,7 +239,6 @@ def main(
             )
             command = lambda: CorrScope(cfg, arg).play()
             if profile:
-                first_song_name = Path(files[0]).name
                 run_profile(command, first_song_name)
             else:
                 try:
