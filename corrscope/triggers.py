@@ -398,31 +398,34 @@ class CorrelationTrigger(MainTrigger):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.A = self.B = self._tsamp // 2
-        kernel_size = self.A + self.B
-        self._trigger_diameter = int(kernel_size * self.cfg.trigger_diameter)
 
-        # (mutable) Correlated with data (for triggering).
-        # Updated with tightly windowed old data at various pitches.
-        self._corr_buffer = np.zeros(kernel_size, dtype=f32)
+        cfg = self.cfg
+        tsamp = self._tsamp
 
-        self._prev_mean = 0.0
-        # Will be overwritten on the first frame.
-        self._prev_period = None
-        self._prev_slope_finder = None
-        self._prev_window = np.zeros(kernel_size, f32)
+        # A: Number of subsamples on buffer/step's left (negative) side
+        # B: Number of subsamples on buffer/step's right (positive) side. Equals A.
+        self.A = tsamp
+        self.B = tsamp
 
-        self._prev_trigger = 0
+        # _trigger_diameter: Distance (in subsamples) between the smallest and largest
+        # positions we can output on a given frame. Approximately equal to 0.5 * (A+B).
+        self._trigger_diameter = self.A + self.B
 
-        # (mutable) Log-scaled spectrum
-        self._frames_since_spectrum = 0
+        # _corr_buffer: [A+B] Amplitude
+        self._corr_buffer = np.zeros(self.A + self.B, dtype=f32)
 
-        if self.scfg:
-            self._spectrum_calc = LogFreqSpectrum(
-                scfg=self.scfg,
-                subsmp_per_s=self.subsmp_per_s,
-                dummy_data=self._corr_buffer,
-            )
+        # Initialize tracking variables
+        self._prev_mean: float = 0.0
+        self._prev_period: Optional[int] = None
+        self._prev_slope_finder: "Optional[npt.NDArray[f32]]" = None
+        self._prev_window: "npt.NDArray[f32]" = np.array([], dtype=f32)
+
+        self._prev_trigger: int = 0
+        self._frames_since_spectrum: int = 0
+
+        # Initialize spectrum calculator
+        if cfg.pitch_tracking:
+            self._spectrum_calc = LogFreqSpectrum(cfg.pitch_tracking)
         else:
             self._spectrum_calc = DummySpectrum()
 
