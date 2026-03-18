@@ -222,7 +222,10 @@ class RendererConfig(
     # Both before_* functions should be idempotent, AKA calling twice does no harm.
     def before_preview(self) -> None:
         """Called *once* before preview. Does nothing."""
-        pass
+        if not hasattr(self, '_preview_called'):
+            self._preview_called = True
+        else:
+            raise RuntimeError("Preview can only be called once")
 
     def before_record(self) -> None:
         """Called *once* before recording video. Eliminates res_divisor."""
