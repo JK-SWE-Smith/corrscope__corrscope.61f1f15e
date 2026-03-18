@@ -215,8 +215,6 @@ class PipeOutput(Output):
         """Called by __init__ with a Popen pipeline to ffmpeg/ffplay."""
         if len(pipeline) == 0:
             raise TypeError("must provide at least one Popen argument to popens")
-
-        self._pipeline = pipeline
         self._stream = pipeline[0].stdin
         # Python documentation discourages accessing popen.stdin. It's wrong.
         # https://stackoverflow.com/a/9886747
