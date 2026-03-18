@@ -347,7 +347,7 @@ class CorrelationTriggerConfig(
 
 def validate_param(self, key: str, begin: float, end: float) -> None:
     value = getattr(self, key)
-    if not begin <= value <= end:
+    if not begin <= value < end:
         raise CorrError(f"Invalid {key}={value} (should be within [{begin}, {end}])")
 
 
