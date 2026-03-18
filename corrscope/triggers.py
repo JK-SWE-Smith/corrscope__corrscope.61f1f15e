@@ -205,12 +205,10 @@ class MainTrigger(_Trigger[TriggerResult], ABC):
 
         cfg = self.cfg
         if cfg.post_trigger:
-            # Create a post-processing trigger, with narrow nsamp and stride=1.
-            # This improves speed and precision.
             self.post = cfg.post_trigger(
                 self._wave,
                 cfg.post_radius,
-                1,
+                cfg.post_radius,
                 self._fps,
                 self._renderer,
                 self._wave_idx,
