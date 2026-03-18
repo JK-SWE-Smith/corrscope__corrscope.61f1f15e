@@ -1026,8 +1026,6 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         """
         self._redraw_over_background()
 
-        canvas = self._fig.canvas
-
         # Agg is the default noninteractive backend except on OSX.
         # https://matplotlib.org/faq/usage_faq.html
         if not isinstance(canvas, self._canvas_type):
