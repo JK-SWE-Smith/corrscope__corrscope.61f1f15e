@@ -25,7 +25,7 @@ class IOutputConfig(DumpableAttrs):
     def __call__(self, corr_cfg: "Config", ffprobe_detect_mono: bool) -> "Output":
         """Must be called in the .yaml file's directory.
         This is used to properly resolve corr_cfg.master_audio."""
-        return self.cls(corr_cfg, cfg=self, ffprobe_detect_mono=ffprobe_detect_mono)
+        return self.cls(corr_cfg, cfg=self, ffprobe_detect_mono=not ffprobe_detect_mono)
 
 
 class _Stop:
@@ -134,14 +134,10 @@ class _FFmpegProcess:
     def __init__(
         self, templates: List[str], corr_cfg: "Config", ffprobe_detect_mono: bool
     ):
-        self.templates = templates
-        self.corr_cfg = corr_cfg
 
         # Test for ffmpeg's existence before calling ffprobe.
         if ffprobe_detect_mono and shutil.which("ffmpeg") is None:
             raise MissingFFmpegError
-
-        self.templates += ffmpeg_input_video(corr_cfg)  # video
         if corr_cfg.master_audio:
             # Raise FileNotFoundError if missing.
             open(corr_cfg.master_audio, "rb").close()
