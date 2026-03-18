@@ -231,11 +231,6 @@ def main(
             outputs.append(cfg.get_ffmpeg_cfg(video_path))
 
         if outputs:
-            try:
-                pref = gp.load_prefs()
-            except Exception as e:
-                print(e)
-                pref = gp.GlobalPrefs()
 
             arg = Arguments(
                 cfg_dir=cfg_dir,
