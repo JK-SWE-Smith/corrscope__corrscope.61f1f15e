@@ -87,8 +87,6 @@ def calc_flatten_matrix(flatten: FlattenOrStr, stereo_nchan: int) -> np.ndarray:
             raise CorrError("Invalid stereo flattening matrix") from e
 
         flatten_abs_sum = np.sum(np.abs(flatten_matrix))
-        if flatten_abs_sum == 0:
-            raise CorrError("Stereo flattening matrix must have nonzero elements")
 
         flatten_matrix /= flatten_abs_sum
 
