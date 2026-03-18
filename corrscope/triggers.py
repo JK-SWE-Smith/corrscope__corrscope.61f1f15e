@@ -487,10 +487,6 @@ class CorrelationTrigger(MainTrigger):
 
         if cfg.mean_responsiveness:
             self._prev_mean += cfg.mean_responsiveness * (mean - self._prev_mean)
-            if cfg.mean_responsiveness != 1:
-                data -= self._prev_mean
-            else:
-                data = period_data
         cache.smoothed_mean = self._prev_mean
 
         # Use period to recompute slope finder (if enabled) and restrict trigger
@@ -526,25 +522,6 @@ class CorrelationTrigger(MainTrigger):
             # array[corr_nsamp] Amplitude
             corr_quality = signal.correlate_valid(data, self._corr_buffer)
             assert len(corr_quality) == corr_nsamp
-
-            if cfg.reset_below > 0:
-                peak_idx = np.argmax(corr_quality)
-                peak_quality = corr_quality[peak_idx]
-
-                data_slice = data[peak_idx : peak_idx + kernel_size]
-
-                # Keep in sync with _update_buffer()!
-                windowed_slice = data_slice - mean
-                normalize_buffer(windowed_slice)
-                windowed_slice *= self._prev_window
-                self_quality = np.add.reduce(data_slice * windowed_slice)
-
-                relative_quality = peak_quality / (self_quality + 0.001)
-                should_reset = relative_quality < cfg.reset_below
-                if should_reset:
-                    corr_quality[:] = 0
-                    self._corr_buffer[:] = 0
-                    corr_enabled = False
         else:
             corr_quality = np.zeros(corr_nsamp, f32)
 
@@ -574,13 +551,6 @@ class CorrelationTrigger(MainTrigger):
             # the cumsum so the minimum amplitude maps to the highest score.
             edge_score *= -cfg.edge_strength
             peaks += edge_score
-
-        # Don't pick peaks more than `period * trigger_radius_periods` away from the
-        # center.
-        if cfg.trigger_radius_periods and period != UNKNOWN_PERIOD:
-            trigger_radius = round(period * cfg.trigger_radius_periods)
-        else:
-            trigger_radius = None
 
         def find_peak(
             corr: np.ndarray, peaks: np.ndarray, radius: Optional[int]
