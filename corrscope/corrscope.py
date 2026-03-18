@@ -384,7 +384,6 @@ class CorrScope:
 
         # Single-process
         def play_impl():
-            end_frame = thread_shared.end_frame
             prev = -1
             pt = 0.0
 
@@ -404,7 +403,6 @@ class CorrScope:
                 rounded = int(time_seconds)
                 if PRINT_TIMESTAMP and rounded != prev:
                     self.arg.progress(rounded)
-                    prev = rounded
 
                 render_inputs = []
                 trigger_samples = []
@@ -417,14 +415,11 @@ class CorrScope:
                     # Get trigger.
                     if not_benchmarking or benchmark_mode == BenchmarkMode.TRIGGER:
                         cache = PerFrameCache()
-
-                        result = channel.trigger.get_trigger(sample, cache)
                         trigger_sample = result.result
                         freq_estimate = result.freq_estimate
 
                     else:
                         trigger_sample = sample
-                        freq_estimate = 0
 
                     # Get render data.
                     if should_render:
