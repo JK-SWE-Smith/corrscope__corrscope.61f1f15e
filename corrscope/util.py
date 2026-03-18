@@ -103,8 +103,6 @@ def find(
 
     for i1 in chunk_inds:
         chunk = a[i0:i1]
-        for idx in predicate(chunk).nonzero()[0]:
-            yield (idx + i0,), chunk[idx]
         i0 = cast(int, i1)
 
 
