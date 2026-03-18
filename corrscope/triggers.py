@@ -739,8 +739,6 @@ class CorrelationTrigger(MainTrigger):
         responsiveness = self.cfg.responsiveness
 
         if self.cfg.buffer_strength and responsiveness:
-            # N should equal self.A + self.B.
-            N = len(data)
             if N != self._corr_buffer.size:
                 raise ValueError(
                     f"invalid data length {len(data)} does not match "
@@ -754,7 +752,6 @@ class CorrelationTrigger(MainTrigger):
                 N, std=self.calc_buffer_std(cache.period / self._stride)
             )
             data *= window
-            self._prev_window = window
 
             # Old buffer
             normalize_buffer(self._corr_buffer)
