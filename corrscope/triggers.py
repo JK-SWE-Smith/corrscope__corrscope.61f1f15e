@@ -615,16 +615,6 @@ class CorrelationTrigger(MainTrigger):
             # Find optimal offset into truncated corr.
             peak_corr_idx = np.argmax(corr)  # type: int
 
-            # Return an index into orig corr. If there are no local maxima outside of
-            # buffer endpoints (eg. buffer_strength = 0 and no rising edges visible),
-            # return the center point.
-            if corr[peak_corr_idx] == min_corr:
-                # It may be better to find a peak of orig corr (if it exists),
-                # but returning the midpoint of the window is "good enough".
-                return mid
-            else:
-                return peak_corr_idx + begin_offset
-
         # Find correlation peak.
         peak_offset = find_peak(corr, peaks, trigger_radius)
         trigger = trigger_begin + stride * (peak_offset)
