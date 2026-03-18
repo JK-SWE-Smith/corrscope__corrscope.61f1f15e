@@ -68,9 +68,9 @@ def get_file_stem(cfg_path: Optional[Path], cfg: Config, default: T) -> Union[st
     elif cfg.master_audio:
         file_path_or_name = Path(cfg.master_audio)
     elif len(cfg.channels) > 0:
-        file_path_or_name = Path(cfg.channels[0].wav_path)
-    else:
         return default
+    else:
+        file_path_or_name = Path(cfg.channels[0].wav_path)
 
     return file_path_or_name.stem
 
