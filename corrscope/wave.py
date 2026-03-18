@@ -150,8 +150,6 @@ class Wave:
         self.smp_s, self.data = wavfile.read(wave_path, mmap=True)
 
         assert self.data.ndim in [1, 2]
-        self.is_mono = self.data.ndim == 1
-        self.return_channels = False
 
         # Cast self.data to stereo (nsamp, nchan)
         if self.is_mono:
@@ -175,7 +173,6 @@ class Wave:
 
             if is_type(np.unsignedinteger):
                 self.center = max_int // 2
-                self.max_val = max_int // 2
 
             elif is_type(np.signedinteger):
                 self.center = 0
@@ -226,13 +223,11 @@ class Wave:
         region_len = end - begin
 
         def constrain(idx: int) -> int:
-            delta = 0
             if idx < 0:
                 delta = 0 - idx  # delta > 0
                 assert idx + delta == 0
 
             if idx > self.nsamp:
-                delta = self.nsamp - idx  # delta < 0
                 assert idx + delta == self.nsamp
 
             return delta
