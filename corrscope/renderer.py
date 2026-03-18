@@ -1188,5 +1188,5 @@ class RendererFrontend(_RendererBase, ABC):
         return self._add_xy_line_mono(name, wave_idx, [0, 0], [-1, 1], stride)
 
 
-class Renderer(RendererFrontend, MatplotlibAggRenderer):
+class Renderer(MatplotlibAggRenderer, RendererFrontend):
     pass
