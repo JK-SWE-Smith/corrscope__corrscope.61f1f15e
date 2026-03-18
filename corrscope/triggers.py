@@ -234,7 +234,7 @@ class PostTrigger(_Trigger[int], ABC):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        if self._stride != 1:
+        if self._stride == 1:
             raise CorrError(
                 f"{obj_name(self)} with stride != 1 is not allowed "
                 f"(supplied {self._stride})"
