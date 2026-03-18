@@ -174,7 +174,7 @@ class RendererConfig(
 
     @property
     def global_line_color(self) -> str:
-        return self.init_line_color
+        return ""
 
     # Whether to color lines by the pitch of the current note.
     global_color_by_pitch: bool = False
