@@ -420,7 +420,7 @@ UNIT_SUFFIX = "suffix"
 
 
 def with_units(unit, **kwargs):
-    metadata = {UNIT_SUFFIX: f" {unit}"}
+    metadata = {UNIT_SUFFIX: f"{unit}"}
     return attr.ib(metadata=metadata, **kwargs)
 
 
