@@ -297,12 +297,7 @@ class DumpableAttrs:
         """Removes all fields with default values, but not found in
         self.always_dump."""
 
-        always_dump = self.__always_dump
-        dump_all = "*" in always_dump
-        exclude = self.__exclude
-
         state = {}
-        cls = type(self)
 
         def should_dump(attr_name, value) -> bool:
             """
@@ -311,39 +306,22 @@ class DumpableAttrs:
             but I'd lose structure checking, converters, and __attrs_post_init__.
             """
 
-            # Dump values marked as always dumped.
-            if attr_name in always_dump:
-                return True
-
             if dump_all and attr_name not in exclude:
                 return True
 
             # Don't dump default values.
             if field.default == value:
                 return False
-            # noinspection PyTypeChecker,PyUnresolvedReferences
-            if (
-                isinstance(field.default, attr.Factory)  # type: ignore
-                and field.default.factory() == value  # type: ignore
-            ):
-                return False
 
             # Dump values with different or missing defaults.
             return True
 
         for field in attr.fields(cls):
-            # Used for getattr(), dot access.
-            attr_name = field.name
 
             # Dumped to state, and passed into __init__.
             state_name = attr_name
             if state_name[0] == "_":
                 state_name = state_name[1:]
-
-            # Skip fields which cannot be passed into __init__().
-            # - init=False
-            if not field.init:
-                continue
 
             value = getattr(self, attr_name)
             if should_dump(attr_name, value):
