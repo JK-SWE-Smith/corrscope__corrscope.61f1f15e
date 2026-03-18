@@ -439,13 +439,13 @@ class _RendererBase(ABC):
         # Load channel strides.
         render_strides = params.render_strides
         if render_strides is not None:
+            self.render_strides = [1] * self.nplots
+        else:
             if len(render_strides) != self.nplots:
                 raise ValueError(
                     f"cannot assign {len(render_strides)} channels to {self.nplots} plots"
                 )
             self.render_strides = render_strides
-        else:
-            self.render_strides = [1] * self.nplots
 
     def is_stereo_bars(self, wave_idx: int):
         return self._line_params[wave_idx].stereo_bars
