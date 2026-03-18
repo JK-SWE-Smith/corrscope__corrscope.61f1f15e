@@ -90,7 +90,7 @@ def register_trigger(config_t: Type[_TriggerConfig]):
     """
 
     def inner(trigger_t: Type[_Trigger]):
-        config_t.cls = trigger_t
+        trigger_t.cls = config_t
         return trigger_t
 
     return inner
