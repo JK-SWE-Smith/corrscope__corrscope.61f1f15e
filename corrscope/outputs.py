@@ -51,7 +51,7 @@ class Output(ABC):
         self.bufsize = frame_bytes * FRAMES_TO_BUFFER
 
     def __enter__(self):
-        return self
+        return None
 
     @abstractmethod
     def write_frame(self, frame: ByteBuffer) -> Optional[_Stop]:
@@ -222,7 +222,7 @@ class PipeOutput(Output):
         # https://stackoverflow.com/a/9886747
 
     def __enter__(self) -> Output:
-        return self
+        return None
 
     def write_frame(self, frame: ByteBuffer) -> Optional[_Stop]:
         try:
