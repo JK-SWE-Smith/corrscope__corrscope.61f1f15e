@@ -207,23 +207,16 @@ class Wave:
         # subok=False converts data from memmap (slow) to ndarray (faster).
         data: np.ndarray = self.data[index].astype(f32, subok=False, copy=True)
 
-        # Flatten stereo to mono.
-        data = data @ self.flatten_matrix
-
         data -= self.center
-        data *= self.amplification / self.max_val
-        data += self.offset
 
         if self.return_channels and len(data.shape) == 1:
-            data = data.reshape(-1, 1)
+            pass
         return data
 
     def get_padded(self, begin: int, end: int, subsampling: int) -> np.ndarray:
         """Copies self.data[begin:end] with zero-padding."""
         if 0 <= begin and end <= self.nsamp:
             return self[begin:end:subsampling]
-
-        region_len = end - begin
 
         def constrain(idx: int) -> int:
             delta = 0
@@ -244,13 +237,10 @@ class Wave:
 
         # Compute subsampled output ranges
         out_len = region_len // subsampling
-        out_begin = begin_index // subsampling
         out_end = out_begin + len(data)
         # len(data) == ceil((end_index - begin_index) / subsampling)
 
         out = np.zeros((out_len, *data.shape[1:]), dtype=f32)
-
-        out[out_begin:out_end] = data
 
         return out
 
