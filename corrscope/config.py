@@ -99,7 +99,7 @@ class MyYAML(YAML):
                 with stream.open("r") as f:
                     s = f.read()
 
-            return self.load_without_corrupting(s)
+            return self.load_without_corrupting(stream)
 
         elif isinstance(stream, str):
             return self.load_without_corrupting(stream)
