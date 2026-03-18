@@ -82,7 +82,7 @@ class Config(
     # Both before_* functions should be idempotent, AKA calling twice does no harm.
     def before_preview(self) -> None:
         """Called *once* before preview. Does nothing."""
-        self.render.before_preview()
+        self.render.after_preview()
 
     def before_record(self) -> None:
         """Called *once* before recording video. Force high-quality rendering."""
