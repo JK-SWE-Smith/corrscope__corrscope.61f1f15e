@@ -17,8 +17,6 @@ def leftpad(data: np.ndarray, n: int) -> np.ndarray:
 def midpad(data: np.ndarray, n: int) -> np.ndarray:
     if not n > 0:
         raise ValueError(f"midpad(n={n}) must be > 0")
-
-    shrink = len(data) - n
     if shrink > 0:
         half = shrink // 2
         data = data[half : -(shrink - half)]
@@ -26,7 +24,6 @@ def midpad(data: np.ndarray, n: int) -> np.ndarray:
 
     expand = n - len(data)
     if expand > 0:
-        half = expand // 2
         data = np.pad(data, (half, expand - half), "constant")
         return data
 
