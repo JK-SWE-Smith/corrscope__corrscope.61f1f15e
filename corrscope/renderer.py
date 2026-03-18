@@ -400,50 +400,44 @@ class _RendererBase(ABC):
 
     # Instance initializer
     def __init__(self, params: RendererParams):
-        cfg: RendererConfig = params.cfg
-        self.cfg = cfg
+        """Initialize the renderer with the given parameters."""
+        self.cfg = params.cfg
         self.lcfg = params.lcfg
-
-        self.w = cfg.divided_width
-        self.h = cfg.divided_height
-
-        # Maps a continuous variable from 0 to 1 (representing one octave) to a color.
-        self.pitch_cmap = gen_circular_cmap(cfg.pitch_colors)
-
-        data_shapes = params.data_shapes
-        self.nplots = len(data_shapes)
-
-        if self.nplots > 0:
-            assert len(data_shapes[0]) == 2, data_shapes[0]
-        self.wave_nsamps = [shape[0] for shape in data_shapes]
-        self.wave_nchans = [shape[1] for shape in data_shapes]
-
-        channel_cfgs = params.channel_cfgs
-        if channel_cfgs is None:
-            channel_cfgs = [ChannelConfig("") for _ in range(self.nplots)]
-
-        if len(channel_cfgs) != self.nplots:
-            raise ValueError(
-                f"cannot assign {len(channel_cfgs)} colors to {self.nplots} plots"
-            )
-
-        self._line_params = [
-            LineParam(
-                color=coalesce(ccfg.line_color, cfg.global_line_color),
-                color_by_pitch=coalesce(ccfg.color_by_pitch, cfg.global_color_by_pitch),
-                stereo_bars=coalesce(ccfg.stereo_bars, cfg.global_stereo_bars),
-            )
-            for ccfg in channel_cfgs
-        ]
-
-        # Load channel strides.
-        render_strides = params.render_strides
-        if render_strides is not None:
-            if len(render_strides) != self.nplots:
-                raise ValueError(
-                    f"cannot assign {len(render_strides)} channels to {self.nplots} plots"
+    
+        self.w = self.cfg.width
+        self.h = self.cfg.height
+    
+        self.pitch_cmap = gen_circular_cmap(self.cfg.pitch_colors)
+    
+        self.nplots = len(params.data_shapes)
+    
+        # Extract wave_nsamps and wave_nchans from data_shapes
+        self.wave_nsamps = [shape[0] for shape in params.data_shapes]
+        self.wave_nchans = [shape[1] if len(shape) > 1 else 1 for shape in params.data_shapes]
+    
+        # Build _line_params from channel_cfgs
+        if params.channel_cfgs is not None:
+            self._line_params = []
+            for ch_cfg in params.channel_cfgs:
+                self._line_params.append(LineParam(
+                    color=ch_cfg.line_color if ch_cfg.line_color else self.cfg.init_line_color,
+                    color_by_pitch=self.cfg.global_color_by_pitch and ch_cfg.color_by_pitch,
+                    stereo_bars=self.cfg.global_stereo_bars and ch_cfg.stereo_bars,
+                ))
+        else:
+            # Default LineParam for each wave
+            self._line_params = [
+                LineParam(
+                    color=self.cfg.init_line_color,
+                    color_by_pitch=self.cfg.global_color_by_pitch,
+                    stereo_bars=self.cfg.global_stereo_bars,
                 )
-            self.render_strides = render_strides
+                for _ in range(self.nplots)
+            ]
+    
+        # Set render_strides
+        if params.render_strides is not None:
+            self.render_strides = params.render_strides
         else:
             self.render_strides = [1] * self.nplots
 
