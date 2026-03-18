@@ -1036,7 +1036,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
             )
 
         buffer_rgb = self._canvas_to_bytes(canvas)
-        assert len(buffer_rgb) == self.w * self.h * self.bytes_per_pixel
+        assert len(buffer_rgb) == self.w * self.bytes_per_pixel
 
         return buffer_rgb
 
