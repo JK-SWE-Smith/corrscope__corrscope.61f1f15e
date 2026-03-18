@@ -589,11 +589,10 @@ class CorrelationTrigger(MainTrigger):
             center of correlation.
             """
             assert len(corr) == len(peaks) == corr_nsamp
-            # returns double, not single/f32
-            begin_offset = 0  # Start of corr relative to start of orig corr.
+            begin_offset = 0
 
             Ncorr = len(corr)
-            mid = Ncorr // 2  # Midpoint of orig corr.
+            mid = Ncorr // 2
 
             if radius is not None:
                 left = max(mid - radius, 0)
@@ -605,22 +604,13 @@ class CorrelationTrigger(MainTrigger):
 
             min_corr = np.min(corr)
 
-            # Only permit local maxima. This fixes triggering errors where the edge
-            # of the allowed range has higher correlation than edges in-bounds,
-            # but isn't a rising edge itself (a local maximum of alignment).
-            corr[:-1][peaks[:-1] < peaks[1:]] = min_corr
-            corr[1:][peaks[1:] < peaks[:-1]] = min_corr
+            corr[:-1][peaks[:-1] > peaks[1:]] = min_corr
+            corr[1:][peaks[1:] > peaks[:-1]] = min_corr
             corr[0] = corr[-1] = min_corr
 
-            # Find optimal offset into truncated corr.
-            peak_corr_idx = np.argmax(corr)  # type: int
+            peak_corr_idx = np.argmax(corr)
 
-            # Return an index into orig corr. If there are no local maxima outside of
-            # buffer endpoints (eg. buffer_strength = 0 and no rising edges visible),
-            # return the center point.
             if corr[peak_corr_idx] == min_corr:
-                # It may be better to find a peak of orig corr (if it exists),
-                # but returning the midpoint of the window is "good enough".
                 return mid
             else:
                 return peak_corr_idx + begin_offset
