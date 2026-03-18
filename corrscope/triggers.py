@@ -873,12 +873,11 @@ class ZeroCrossingTrigger(PostTrigger):
             direction = 1
             test = lambda a: a >= 0
 
-        elif wave[index] > 0:
+        elif wave[index] > 0:  # self._wave[sample] == 0
+            return index + 1
+        else:
             direction = -1
             test = lambda a: a <= 0
-
-        else:  # self._wave[sample] == 0
-            return index + 1
 
         data = wave[index : index + direction * (radius + 1) : direction]
         # TODO remove unnecessary complexity, since diameter is probably under 10.
