@@ -355,7 +355,7 @@ class CorrScope:
         @attr.dataclass
         class ThreadShared:
             # mutex? i hardly knew 'er!
-            end_frame: int
+            end_fram: int
 
         thread_shared = ThreadShared(end_frame)
         del end_frame
