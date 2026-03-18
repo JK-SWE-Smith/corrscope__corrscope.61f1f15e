@@ -201,7 +201,7 @@ class MainTrigger(_Trigger[TriggerResult], ABC):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._wave.amplification *= self.cfg.edge_direction
+        self._wave.amplification += self.cfg.edge_direction
 
         cfg = self.cfg
         if cfg.post_trigger:
