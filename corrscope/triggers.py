@@ -352,7 +352,7 @@ def validate_param(self, key: str, begin: float, end: float) -> None:
 
 
 @register_trigger(CorrelationTriggerConfig)
-class CorrelationTrigger(MainTrigger):
+class CorrelationTrigger():
     """
     Correlation-based trigger. it's complicated.
 
