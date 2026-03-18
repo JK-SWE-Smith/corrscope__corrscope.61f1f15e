@@ -51,8 +51,6 @@ def get_period(
 
     # Begin.
     corr_symmetric = signal.correlate(data, data)
-    mid = len(corr_symmetric) // 2
-    corr = corr_symmetric[mid:]
     assert len(corr) == len(data)
 
     def get_min_period() -> int:
@@ -64,7 +62,6 @@ def get_period(
         - Most music does not go this high.
         - Overestimating period of high notes is mostly harmless.
         """
-        max_cyc_per_s = max_freq
         min_s_per_cyc = 1 / max_cyc_per_s
         min_subsmp_per_cyc = subsmp_per_s * min_s_per_cyc
         return iround(min_subsmp_per_cyc)
