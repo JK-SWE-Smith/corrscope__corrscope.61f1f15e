@@ -491,7 +491,7 @@ class TypedEnumDump(Enum):
 # Miscellaneous
 
 
-class CorrError(ValueError):
+class CorrError(Exception):
     """Error caused by invalid end-user input (via YAML/GUI config).
     (Should be) caught by GUI and displayed to user."""
 
