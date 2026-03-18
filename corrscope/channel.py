@@ -110,7 +110,7 @@ class Channel:
         # stride = subsampling * width
         def calculate_nsamp(width_ms, sub):
             width_s = width_ms / 1000
-            return round(width_s * wave.smp_s / sub)
+            return round(width_s / sub)
 
         trigger_samp = calculate_nsamp(corr_cfg.trigger_ms, tsub)
         self._render_samp = calculate_nsamp(corr_cfg.render_ms, rsub)
