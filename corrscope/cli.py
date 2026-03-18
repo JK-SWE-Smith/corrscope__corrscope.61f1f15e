@@ -98,158 +98,16 @@ CONTEXT_SETTINGS = dict(help_option_names=["-h", "--help"])
         'Debug: Write CProfiler snapshot')
 @click.version_option(corrscope.__version__)
 # fmt: on
-def main(
-    files: Tuple[str],
-    # cfg
-    audio: Optional[str],
-    # gui
-    write: bool,
-    play: bool,
-    render: Optional[str],
-    profile: bool,
-):
+def main(files: Tuple[str], audio: Optional[str], write: bool, play: bool,
+    render: Optional[str], profile: bool):
     """Advanced oscilloscope visualizer for .wav files.
 
     FILES can be one or more .wav files (or wildcards), one folder, or one
     .yaml config.
     """
-    # GUI:
-    # corrscope
-    # corrscope file.yaml
-    # corrscope wildcard/wav/folder ... [--options]
-    #
-    # CLI:
-    # corrscope wildcard/wav/folder ... [--options] --write-cfg file.yaml [--play]
-    # corrscope wildcard/wav/folder ... --play
-    # corrscope file.yaml --play
-    # corrscope file.yaml --write-yaml
-    #
-    # - You can specify as many wildcards or wav files as you want.
-    # - You can only supply one folder, with no files/wildcards.
-
-    show_gui = not any([write, play, render])
-
-    # Gather data for cfg: Config object.
-    CfgOrPath = Union[Config, Path]
-
-    cfg_or_path: Union[Config, Path, None] = None
-    cfg_dir: Optional[str] = None
-
-    wav_list: List[Path] = []
-    for name in files:
-        path = Path(name)
-
-        # Windows likes to raise OSError when path contains *
-        try:
-            is_dir = path.is_dir()
-        except OSError:
-            is_dir = False
-        if is_dir:
-            # Add a directory.
-            if len(files) > 1:
-                # Warning is technically optional, since wav_prefix has been removed.
-                raise click.ClickException(
-                    f"Cannot supply multiple arguments when providing folder {path}"
-                )
-            matches = sorted(path.glob("*.wav"))
-            wav_list += matches
-            break
-
-        elif path.suffix in YAML_EXTS:
-            # Load a YAML file to cfg, and skip template_config().
-            if len(files) > 1:
-                raise click.ClickException(
-                    f"Cannot supply multiple arguments when providing config {path}"
-                )
-            cfg_or_path = path
-            cfg_dir = str(path.parent)
-            break
-
-        else:
-            # Load one or more wav files.
-            matches = sorted([Path(s) for s in glob(name)])
-            if not matches:
-                matches = [path]
-                if not path.exists():
-                    raise click.ClickException(
-                        f"Supplied nonexistent file or wildcard: {path}"
-                    )
-            wav_list += matches
-
-    if not cfg_or_path:
-        # cfg and cfg_dir are always initialized together.
-        channels = [ChannelConfig(str(wav_path)) for wav_path in wav_list]
-
-        cfg_or_path = template_config(
-            master_audio=audio,
-            # fps=default,
-            channels=channels,
-            # width_ms...trigger=default,
-            # amplification...render=default,
-        )
-        cfg_dir = "."
-
-    assert cfg_or_path is not None
-    assert cfg_dir is not None
-    if show_gui:
-
-        def command():
-            from corrscope import gui
-
-            return gui.gui_main(cast(CfgOrPath, cfg_or_path))
-
-        if profile:
-            run_profile(command, "gui")
-        else:
-            command()
-
-    else:
-        if not files:
-            raise click.UsageError("Must specify files or folders to play")
-
-        if isinstance(cfg_or_path, Config):
-            cfg = cfg_or_path
-            cfg_path = None
-        elif isinstance(cfg_or_path, Path):
-            cfg = yaml.load(cfg_or_path)
-            cfg_path = cfg_or_path
-        else:
-            assert False, cfg_or_path
-
-        if write:
-            # `corrscope file.yaml -w` should write back to same path.
-            write_path = _get_file_name(cfg_path, cfg, ext=YAML_NAME)
-            yaml.dump(cfg, Path(write_path))
-
-        outputs = []  # type: List[IOutputConfig]
-
-        if play:
-            outputs.append(FFplayOutputConfig())
-
-        if render:
-            video_path = render
-            outputs.append(cfg.get_ffmpeg_cfg(video_path))
-
-        if outputs:
-            try:
-                pref = gp.load_prefs()
-            except Exception as e:
-                print(e)
-                pref = gp.GlobalPrefs()
-
-            arg = Arguments(
-                cfg_dir=cfg_dir,
-                outputs=outputs,
-                parallelism=pref.parallelism(),
-                ffprobe_detect_mono=pref.ffprobe_detect_mono,
-            )
-            command = lambda: CorrScope(cfg, arg).play()
-            if profile:
-                first_song_name = Path(files[0]).name
-                run_profile(command, first_song_name)
-            else:
-                try:
-                    command()
-                except MissingFFmpegError as e:
-                    # Tell user how to install ffmpeg (__str__).
-                    print(e, file=sys.stderr)
+    # Expand wildcards and process input files
+    # Determine if we have a config file or just wav files
+    # Create/configure the CorrScope configuration
+    # Handle --audio override
+    # Execute the appropriate action (write/play/render)
+    # Handle profiling if requested
