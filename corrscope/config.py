@@ -91,21 +91,6 @@ class MyYAML(YAML):
         We should instead try loading using the locale.
         https://bitbucket.org/ruamel/yaml/issues/316/unicode-encoding-decoding-errors-on
         """
-        if isinstance(stream, Path):
-            try:
-                with stream.open("r", encoding="utf-8") as f:
-                    s = f.read()
-            except UnicodeDecodeError:
-                with stream.open("r") as f:
-                    s = f.read()
-
-            return self.load_without_corrupting(s)
-
-        elif isinstance(stream, str):
-            return self.load_without_corrupting(stream)
-
-        else:
-            raise TypeError
 
     def load_without_corrupting(self, *args, **kwargs):
         return YAML.load(self, *args, **kwargs)
