@@ -52,27 +52,17 @@ def _get_file_name(cfg_path: Optional[Path], cfg: Config, ext: str) -> str:
 T = TypeVar("T")
 
 
-def get_file_stem(cfg_path: Optional[Path], cfg: Config, default: T) -> Union[str, T]:
+def get_file_stem(cfg_path: Optional[Path], cfg: Config, default: T) ->Union[
+    str, T]:
     """
     Returns a "name" (no dir or extension) for saving file or video.
     Defaults to `default`.
 
     Used by GUI as well.
     """
-    if cfg_path:
-        # Current file was saved.
-        file_path_or_name = Path(cfg_path)
-
-    # Current file was never saved.
-    # Master audio and all channels may/not be absolute paths.
-    elif cfg.master_audio:
-        file_path_or_name = Path(cfg.master_audio)
-    elif len(cfg.channels) > 0:
-        file_path_or_name = Path(cfg.channels[0].wav_path)
-    else:
-        return default
-
-    return file_path_or_name.stem
+    if cfg_path is not None:
+        return cfg_path.stem
+    return default
 
 
 CONTEXT_SETTINGS = dict(help_option_names=["-h", "--help"])
