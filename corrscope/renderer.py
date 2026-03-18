@@ -364,28 +364,22 @@ class _RendererBase(ABC):
     Renderer backend which takes data and produces images.
     Does not touch Wave or Channel.
     """
-
     cfg: RendererConfig
     lcfg: LayoutConfig
     w: int
     h: int
-
     pitch_cmap: Any
     nplots: int
-
-    # [nplots] ...
     wave_nsamps: List[int]
     wave_nchans: List[int]
     _line_params: List[LineParam]
     render_strides: List[int]
-
-    # Class attributes and methods
     bytes_per_pixel: int = abstract_classvar
     ffmpeg_pixel_format: str = abstract_classvar
 
     @staticmethod
     @abstractmethod
-    def color_to_bytes(c: str) -> np.ndarray:
+    def color_to_bytes(c: str) ->np.ndarray:
         """
         Returns integer ndarray of length RGB_DEPTH.
         This must return ndarray (not bytes or list),
@@ -393,94 +387,84 @@ class _RendererBase(ABC):
 
         Only used for tests/test_renderer.py.
         """
+        """TODO: Implement this function"""
+        pass
 
     @classmethod
     def from_obj(cls, *args, **kwargs):
-        return cls(RendererParams.from_obj(*args, **kwargs))
+        """TODO: Implement this function"""
+        pass
 
-    # Instance initializer
     def __init__(self, params: RendererParams):
-        cfg: RendererConfig = params.cfg
-        self.cfg = cfg
+        """TODO: Implement this function"""
+        self.cfg = params.cfg
         self.lcfg = params.lcfg
-
-        self.w = cfg.divided_width
-        self.h = cfg.divided_height
-
-        # Maps a continuous variable from 0 to 1 (representing one octave) to a color.
-        self.pitch_cmap = gen_circular_cmap(cfg.pitch_colors)
-
-        data_shapes = params.data_shapes
-        self.nplots = len(data_shapes)
-
-        if self.nplots > 0:
-            assert len(data_shapes[0]) == 2, data_shapes[0]
-        self.wave_nsamps = [shape[0] for shape in data_shapes]
-        self.wave_nchans = [shape[1] for shape in data_shapes]
-
-        channel_cfgs = params.channel_cfgs
-        if channel_cfgs is None:
-            channel_cfgs = [ChannelConfig("") for _ in range(self.nplots)]
-
-        if len(channel_cfgs) != self.nplots:
-            raise ValueError(
-                f"cannot assign {len(channel_cfgs)} colors to {self.nplots} plots"
+        
+        self.w = self.cfg.divided_width
+        self.h = self.cfg.divided_height
+        
+        # Generate pitch colormap
+        self.pitch_cmap = gen_circular_cmap(self.cfg.pitch_colors)
+        
+        # Get number of plots from data_shapes
+        self.nplots = len(params.data_shapes)
+        
+        # Extract wave_nsamps and wave_nchans from data_shapes
+        self.wave_nsamps = [shape[0] for shape in params.data_shapes]
+        self.wave_nchans = [shape[1] if len(shape) > 1 else 1 for shape in params.data_shapes]
+        
+        # Build _line_params for each wave
+        self._line_params = []
+        for wave_idx in range(self.nplots):
+            line_param = LineParam(
+                color=self.cfg.init_line_color,
+                color_by_pitch=self.cfg.global_color_by_pitch,
+                stereo_bars=self.cfg.global_stereo_bars
             )
-
-        self._line_params = [
-            LineParam(
-                color=coalesce(ccfg.line_color, cfg.global_line_color),
-                color_by_pitch=coalesce(ccfg.color_by_pitch, cfg.global_color_by_pitch),
-                stereo_bars=coalesce(ccfg.stereo_bars, cfg.global_stereo_bars),
-            )
-            for ccfg in channel_cfgs
-        ]
-
-        # Load channel strides.
-        render_strides = params.render_strides
-        if render_strides is not None:
-            if len(render_strides) != self.nplots:
-                raise ValueError(
-                    f"cannot assign {len(render_strides)} channels to {self.nplots} plots"
-                )
-            self.render_strides = render_strides
+            self._line_params.append(line_param)
+        
+        # Set render_strides
+        if params.render_strides is not None:
+            self.render_strides = params.render_strides
         else:
+            # Default to 1 if not provided
             self.render_strides = [1] * self.nplots
 
     def is_stereo_bars(self, wave_idx: int):
+        """TODO: Implement this function"""
         return self._line_params[wave_idx].stereo_bars
 
-    # Instance functionality
+    @abstractmethod
+    def update_main_lines(self, inputs: List[RenderInput], trigger_samples:
+        List[int]) ->None:
+        ...
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
-    def update_main_lines(
-        self, inputs: List[RenderInput], trigger_samples: List[int]
-    ) -> None:
+    def get_frame(self) ->ByteBuffer:
         ...
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
-    def get_frame(self) -> ByteBuffer:
+    def add_labels(self, labels: List[str]) ->Any:
         ...
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
-    def add_labels(self, labels: List[str]) -> Any:
+    def _update_lines_stereo(self, inputs: List[RenderInput]) ->None:
         ...
-
-    # Primarily used by RendererFrontend, not outside world.
-    @abstractmethod
-    def _update_lines_stereo(self, inputs: List[RenderInput]) -> None:
-        ...
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
-    def _add_xy_line_mono(
-        self,
-        name: str,
-        wave_idx: int,
-        xs: Sequence[float],
-        ys: Sequence[float],
-        stride: int,
-    ) -> CustomLine:
+    def _add_xy_line_mono(self, name: str, wave_idx: int, xs: Sequence[
+        float], ys: Sequence[float], stride: int) ->CustomLine:
         ...
+        """TODO: Implement this function"""
+        pass
 
 
 # See Wave.get_around() and designNotes.md.
