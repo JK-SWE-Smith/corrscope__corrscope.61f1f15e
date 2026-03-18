@@ -201,22 +201,22 @@ class MainTrigger(_Trigger[TriggerResult], ABC):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+        # Apply edge direction to wave amplification
         self._wave.amplification *= self.cfg.edge_direction
 
-        cfg = self.cfg
-        if cfg.post_trigger:
-            # Create a post-processing trigger, with narrow nsamp and stride=1.
-            # This improves speed and precision.
-            self.post = cfg.post_trigger(
+        # Initialize post trigger if configured
+        self.post: Optional["PostTrigger"] = None
+        if self.cfg.post_trigger:
+            self.post = self.cfg.post_trigger(
                 self._wave,
-                cfg.post_radius,
-                1,
+                self.cfg.post_trigger,
+                self.cfg.post_radius,
+                1,  # stride
                 self._fps,
                 self._renderer,
                 self._wave_idx,
             )
-        else:
-            self.post = None
 
     def set_renderer(self, renderer: "RendererFrontend"):
         self._renderer = renderer
