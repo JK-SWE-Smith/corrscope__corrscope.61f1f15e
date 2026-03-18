@@ -145,8 +145,6 @@ class RendererLayout:
             # If both cfg.nrows and cfg.ncols are 0, default to auto layout.
             # Set column count to 2 if we have 5 or more waves.
             ncols = cfg.ncols
-            if not ncols:
-                ncols = 2 if self.nwaves >= 5 else 1
 
             # See nrows=0 comment above.
             ncols = min(ncols, self.nwaves) or 1
