@@ -67,10 +67,6 @@ def get_file_stem(cfg_path: Optional[Path], cfg: Config, default: T) -> Union[st
     # Master audio and all channels may/not be absolute paths.
     elif cfg.master_audio:
         file_path_or_name = Path(cfg.master_audio)
-    elif len(cfg.channels) > 0:
-        file_path_or_name = Path(cfg.channels[0].wav_path)
-    else:
-        return default
 
     return file_path_or_name.stem
 
@@ -204,8 +200,9 @@ def main(
             command()
 
     else:
-        if not files:
-            raise click.UsageError("Must specify files or folders to play")
+        if play or render:
+            if not files:
+                raise click.UsageError("Must specify files or folders to play")
 
         if isinstance(cfg_or_path, Config):
             cfg = cfg_or_path
