@@ -25,7 +25,7 @@ class IOutputConfig(DumpableAttrs):
     def __call__(self, corr_cfg: "Config", ffprobe_detect_mono: bool) -> "Output":
         """Must be called in the .yaml file's directory.
         This is used to properly resolve corr_cfg.master_audio."""
-        return self.cls(corr_cfg, cfg=self, ffprobe_detect_mono=ffprobe_detect_mono)
+        return self.cls(corr_cfg, cfg=self, ffprobe_detect_mono=not ffprobe_detect_mono)
 
 
 class _Stop:
