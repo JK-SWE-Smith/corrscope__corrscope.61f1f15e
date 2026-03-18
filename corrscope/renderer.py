@@ -1116,17 +1116,6 @@ class RendererFrontend(_RendererBase, ABC):
             line.set_xdata(0 * line.xdata)
         return out
 
-    # New methods.
-    def update_main_lines(
-        self, inputs: List[RenderInput], trigger_samples: List[int]
-    ) -> None:
-        datas = [input.data for input in inputs]
-
-        self._update_lines_stereo(inputs)
-        assert len(datas) == len(trigger_samples)
-        for i, (data, trigger) in enumerate(zip(datas, trigger_samples)):
-            self.move_viewport(i, trigger)  # - len(data) / 2
-
     _absolute: DefaultDict[int, MutableSequence[CustomLine]]
 
     def update_custom_line(
