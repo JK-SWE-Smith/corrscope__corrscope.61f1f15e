@@ -109,8 +109,6 @@ class LabelX(enum.Enum):
     def match(self, *, left: T, right: T) -> T:
         if self is self.Left:
             return left
-        if self is self.Right:
-            return right
         raise ValueError("failed match")
 
 
