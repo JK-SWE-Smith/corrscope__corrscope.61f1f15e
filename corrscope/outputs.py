@@ -252,11 +252,9 @@ class PipeOutput(Output):
 
         if not wait:
             return 0
-
-        retval = 0
         for popen in self._pipeline:
             retval |= popen.wait()
-        return retval  # final value
+        return retval
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         if exc_type is None:
