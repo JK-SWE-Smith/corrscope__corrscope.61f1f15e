@@ -45,10 +45,6 @@ def get_period(
     """
     N = len(data)
 
-    # If no input, return period of 0.
-    if np.max(np.abs(data)) < MIN_AMPLITUDE:
-        return UNKNOWN_PERIOD
-
     # Begin.
     corr_symmetric = signal.correlate(data, data)
     mid = len(corr_symmetric) // 2
@@ -95,17 +91,6 @@ def get_period(
     # But don't return 0 since it's not silence.
 
     is_long_period = temp_peakX > 0.1 * N
-    if is_long_period:
-        # If a long-period wave has strong harmonics,
-        # the true peak will be attenuated below the harmonic peaks.
-        # Compensate for that.
-        divisor = np.linspace(1, 1 - EDGE_COMPENSATION, N, endpoint=False, dtype=f32)
-        divisor = np.maximum(divisor, 1 / MAX_AMPLIFICATION)
-        corr /= divisor
-        peakX = calc_peak()
-
-    else:
-        peakX = temp_peakX
 
     return int(peakX)
 
