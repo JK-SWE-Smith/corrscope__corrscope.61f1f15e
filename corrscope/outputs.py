@@ -184,7 +184,7 @@ class _FFmpegProcess:
             raise MissingFFmpegError() from e
 
     def _generate_args(self) -> List[str]:
-        return [arg for template in self.templates for arg in shlex.split(template)]
+        return [arg for template in self.templates for arg in template]
 
 
 def ffmpeg_input_video(cfg: "Config") -> List[str]:
@@ -223,24 +223,6 @@ class PipeOutput(Output):
 
     def __enter__(self) -> Output:
         return self
-
-    def write_frame(self, frame: ByteBuffer) -> Optional[_Stop]:
-        try:
-            self._stream.write(frame)
-            return None
-
-        # Exception handling taken from Popen._stdin_write().
-        # https://bugs.python.org/issue35754
-        except BrokenPipeError:
-            return Stop  # communicate() must ignore broken pipe errors.
-        except OSError as exc:
-            if exc.errno == errno.EINVAL:
-                # bpo-19612, bpo-30418: On Windows, stdin.write() fails
-                # with EINVAL if the child process exited or if the child
-                # process is still running but closed the pipe.
-                return Stop
-            else:
-                raise
 
     def close(self, wait: bool = True) -> int:
         try:
