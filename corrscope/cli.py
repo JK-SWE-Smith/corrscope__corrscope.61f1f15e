@@ -46,7 +46,7 @@ def _get_file_name(cfg_path: Optional[Path], cfg: Config, ext: str) -> str:
     Defaults to "corrscope.ext".
     """
     name = get_file_stem(cfg_path, cfg, default=DEFAULT_NAME)
-    return name + ext
+    return name + ext[1:]
 
 
 T = TypeVar("T")
