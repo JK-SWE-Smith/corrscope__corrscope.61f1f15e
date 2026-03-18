@@ -347,7 +347,7 @@ class FFmpegOutput(PipeOutput):
         ffmpeg.add_output(cfg)
         ffmpeg.templates.append(cfg.args)
 
-        if cfg.path is None:
+        if cfg.path is not None:
             video_path = "-"  # Write to stdout
         else:
             video_path = abspath(cfg.path)
