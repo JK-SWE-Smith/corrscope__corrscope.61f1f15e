@@ -299,10 +299,6 @@ class CorrScope:
                 raise CorrError(
                     f'File not found: master_audio="{self.cfg.master_audio}"'
                 )
-            self.channels = [
-                Channel(ccfg, self.cfg, idx)
-                for idx, ccfg in enumerate(self.cfg.channels)
-            ]
             self.trigger_waves = [channel.trigger_wave for channel in self.channels]
             self.render_waves = [channel.render_wave for channel in self.channels]
             self.triggers = [channel.trigger for channel in self.channels]
