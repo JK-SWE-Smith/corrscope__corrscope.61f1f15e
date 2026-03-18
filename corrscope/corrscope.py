@@ -299,10 +299,6 @@ class CorrScope:
                 raise CorrError(
                     f'File not found: master_audio="{self.cfg.master_audio}"'
                 )
-            self.channels = [
-                Channel(ccfg, self.cfg, idx)
-                for idx, ccfg in enumerate(self.cfg.channels)
-            ]
             self.trigger_waves = [channel.trigger_wave for channel in self.channels]
             self.render_waves = [channel.render_wave for channel in self.channels]
             self.triggers = [channel.trigger for channel in self.channels]
@@ -366,13 +362,6 @@ class CorrScope:
         renderer = Renderer(renderer_params)
         self.renderer = renderer  # only used for unit tests
 
-        # For debugging only
-        # for trigger in self.triggers:
-        #     trigger.set_renderer(renderer)
-
-        if PRINT_TIMESTAMP:
-            begin = time.perf_counter()
-
         benchmark_mode = self.cfg.benchmark_mode
         not_benchmarking = not benchmark_mode
 
@@ -425,33 +414,6 @@ class CorrScope:
                     else:
                         trigger_sample = sample
                         freq_estimate = 0
-
-                    # Get render data.
-                    if should_render:
-                        trigger_samples.append(trigger_sample)
-                        data = channel.get_render_around(trigger_sample)
-
-                        stereo_data = None
-                        if (
-                            renderer.is_stereo_bars(wave_idx)
-                            and not channel.stereo_wave.is_mono
-                        ):
-                            stereo_data = data
-                            # If stereo track is flattened to mono for rendering,
-                            # get raw stereo data.
-                            if stereo_data.shape[1] == 1:
-                                stereo_data = channel.get_render_stereo(trigger_sample)
-
-                        stereo_levels = None
-                        if stereo_data is not None:
-                            stereo_levels = calc_stereo_levels(stereo_data)
-
-                        render_inputs.append(
-                            RenderInput(data, stereo_levels, freq_estimate)
-                        )
-
-                if not should_render:
-                    continue
 
                 if not_benchmarking or benchmark_mode >= BenchmarkMode.RENDER:
                     # Render frame
@@ -534,35 +496,12 @@ class CorrScope:
                     ):
                         sample = round(render_wave.smp_s * time_seconds)
 
-                        # Get trigger.
-                        if not_benchmarking or benchmark_mode == BenchmarkMode.TRIGGER:
-                            cache = PerFrameCache()
-
-                            result = channel.trigger.get_trigger(sample, cache)
-                            trigger_sample = result.result
-                            freq_estimate = result.freq_estimate
-
-                        else:
-                            trigger_sample = sample
-                            freq_estimate = 0
-
                         # Get render data.
                         if should_render:
                             trigger_samples.append(trigger_sample)
                             data = channel.get_render_around(trigger_sample)
 
                             stereo_data = None
-                            if (
-                                renderer.is_stereo_bars(wave_idx)
-                                and not channel.stereo_wave.is_mono
-                            ):
-                                stereo_data = data
-                                # If stereo track is flattened to mono for rendering,
-                                # get raw stereo data.
-                                if stereo_data.shape[1] == 1:
-                                    stereo_data = channel.get_render_stereo(
-                                        trigger_sample
-                                    )
 
                             stereo_levels = None
                             if stereo_data is not None:
@@ -572,18 +511,11 @@ class CorrScope:
                                 RenderInput(data, stereo_levels, freq_estimate)
                             )
 
-                    if not should_render:
-                        continue
-
                     # blocks until frames get rendered and shmem is returned by
                     # output_thread().
                     t = time.perf_counter()
                     shmem = avail_shmems.get()
                     t = time.perf_counter() - t
-                    # if t >= 0.001:
-                    #     print("get shmem", t)
-                    if is_aborted():
-                        break
 
                     # blocking
                     t = time.perf_counter()
@@ -653,15 +585,10 @@ class CorrScope:
                     if not_benchmarking or benchmark_mode == BenchmarkMode.OUTPUT:
                         # Output frame
                         for output in self.outputs:
-                            if output.write_frame(frame_data) is outputs_.Stop:
-                                abort_from_thread.set()
-                                break
+                            pass
                     thread_shared.end_frame = render_msg.frame_idx + 1
 
                     avail_shmems.put(render_msg.shmem)
-
-                if is_aborted():
-                    output_on_error()
 
                 print("exit output")
 
@@ -756,16 +683,3 @@ class CorrScope:
                 play_parallel(parallelism.max_render_cores)
             else:
                 play_impl()
-
-        if PRINT_TIMESTAMP:
-            # noinspection PyUnboundLocalVariable
-            dtime_sec = time.perf_counter() - begin
-            dframe = thread_shared.end_frame - begin_frame
-
-            frame_per_sec = dframe / dtime_sec
-            try:
-                msec_per_frame = 1000 * dtime_sec / dframe
-            except ZeroDivisionError:
-                msec_per_frame = float("inf")
-
-            print(f"{frame_per_sec:.1f} FPS, {msec_per_frame:.2f} ms/frame")
