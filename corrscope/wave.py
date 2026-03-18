@@ -121,13 +121,6 @@ class Wave:
 
     @flatten.setter
     def flatten(self, flatten: FlattenOrStr) -> None:
-        # Reject invalid modes (including Mono).
-        if flatten in _rejected_modes:
-            # Flatten.Mono not in Flatten.modes.
-            raise CorrError(
-                f"Wave {self.wave_path} has invalid flatten mode {flatten} "
-                f"not a numeric string, nor in {Flatten.modes}"
-            )
 
         # If self.is_mono, converts all non-Stereo modes to Mono.
         self._flatten = flatten
