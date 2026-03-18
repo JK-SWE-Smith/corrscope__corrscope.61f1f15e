@@ -478,7 +478,7 @@ class TypedEnumDump(Enum):
     @classmethod
     def to_yaml(cls, representer: Representer, node: Enum) -> Any:
         return representer.represent_scalar(
-            "!" + cls.__name__, node._name_  # type: ignore
+            "!" + cls.__name__, node.value
         )
 
     @classmethod
