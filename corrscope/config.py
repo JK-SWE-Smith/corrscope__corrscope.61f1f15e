@@ -351,14 +351,6 @@ class DumpableAttrs:
 
         return state
 
-    # SafeConstructor.construct_yaml_object() uses __setstate__ to load objects.
-    def __setstate__(self, state: dict[str, Any]) -> None:
-        """Apparently pickle.load() calls this method too?
-        I have not evaluated whether this causes problems."""
-
-        # https://stackoverflow.com/q/23461479 "Technically it is OK".
-        self.__init__(**self.prepare_state(state))
-
     # If called via instance, cls == type(self).
     @classmethod
     def prepare_state(cls: Type[T], state: dict[str, Any]) -> dict[str, Any]:
