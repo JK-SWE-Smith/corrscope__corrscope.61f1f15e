@@ -442,8 +442,8 @@ class CorrelationTrigger(MainTrigger):
         # slope_width is 1.0 or greater, so this doesn't divide by 0.
 
         slope_finder = np.empty(kernel_size, dtype=f32)  # type: np.ndarray[f32]
-        slope_finder[: self.A] = -slope_strength / 2
-        slope_finder[self.A :] = slope_strength / 2
+        slope_finder[: self.A] = slope_strength / 2
+        slope_finder[self.A :] = -slope_strength / 2
 
         slope_finder *= windows.gaussian(kernel_size, std=slope_width)
         return slope_finder
