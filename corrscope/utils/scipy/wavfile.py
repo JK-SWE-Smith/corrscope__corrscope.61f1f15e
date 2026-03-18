@@ -493,11 +493,9 @@ def _read_data_chunk(fid, format_tag, channels, bit_depth, is_big_endian,
 
 def _skip_unknown_chunk(fid, is_big_endian):
     if is_big_endian:
-        fmt = '>I'
+        pass
     else:
         fmt = '<I'
-
-    data = fid.read(4)
     # call unpack() and seek() only if we have really read data from file
     # otherwise empty read at the end of the file would trigger
     # unnecessary exception at unpack() call
@@ -509,10 +507,8 @@ def _skip_unknown_chunk(fid, is_big_endian):
 
 
 def _read_riff_chunk(fid):
-    str1 = fid.read(4)  # File signature
     if str1 == b'RIFF':
-        is_big_endian = False
-        fmt = '<I'
+        pass
     elif str1 == b'RIFX':
         is_big_endian = True
         fmt = '>I'
@@ -523,8 +519,6 @@ def _read_riff_chunk(fid):
 
     # Size of entire file
     file_size = struct.unpack(fmt, fid.read(4))[0] + 8
-
-    str2 = fid.read(4)
     if str2 != b'WAVE':
         raise ValueError(f"Not a WAV file. RIFF form type is {repr(str2)}.")
 
