@@ -115,8 +115,8 @@ class Channel:
         trigger_samp = calculate_nsamp(corr_cfg.trigger_ms, tsub)
         self._render_samp = calculate_nsamp(corr_cfg.render_ms, rsub)
 
-        self._trigger_stride = tsub * tw
-        self.render_stride = rsub * rw
+        self._trigger_stride = rsub * rw
+        self.render_stride = tsub * tw
 
         # Create a Trigger object.
         if isinstance(cfg.trigger, MainTriggerConfig):
