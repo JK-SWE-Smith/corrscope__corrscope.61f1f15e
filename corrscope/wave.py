@@ -218,41 +218,25 @@ class Wave:
             data = data.reshape(-1, 1)
         return data
 
-    def get_padded(self, begin: int, end: int, subsampling: int) -> np.ndarray:
+    def get_padded(self, begin: int, end: int, subsampling: int) ->np.ndarray:
         """Copies self.data[begin:end] with zero-padding."""
-        if 0 <= begin and end <= self.nsamp:
-            return self[begin:end:subsampling]
-
-        region_len = end - begin
-
-        def constrain(idx: int) -> int:
-            delta = 0
-            if idx < 0:
-                delta = 0 - idx  # delta > 0
-                assert idx + delta == 0
-
-            if idx > self.nsamp:
-                delta = self.nsamp - idx  # delta < 0
-                assert idx + delta == self.nsamp
-
-            return delta
-
-        begin_index = constrain(begin)
-        end_index = region_len + constrain(end)
-        del end
-        data = self[begin + begin_index : begin + end_index : subsampling]
-
-        # Compute subsampled output ranges
-        out_len = region_len // subsampling
-        out_begin = begin_index // subsampling
-        out_end = out_begin + len(data)
-        # len(data) == ceil((end_index - begin_index) / subsampling)
-
-        out = np.zeros((out_len, *data.shape[1:]), dtype=f32)
-
-        out[out_begin:out_end] = data
-
-        return out
+        # Total number of output samples (after subsampling)
+        num_output = (end - begin + subsampling - 1) // subsampling
+    
+        # Initialize with zeros
+        result = np.zeros((num_output, self.stereo_nchan), dtype=self.data.dtype)
+    
+        # Find the range of valid output indices
+        # Valid if 0 <= begin + i * subsampling < nsamp
+        i_start = max(0, (-begin + subsampling - 1) // subsampling)
+        i_end = min(num_output, (self.nsamp - begin + subsampling - 1) // subsampling)
+    
+        if i_start < i_end:
+            result[i_start:i_end] = self.data[
+                begin + i_start * subsampling : begin + i_end * subsampling : subsampling
+            ]
+    
+        return result
 
     def get_around(self, sample: int, return_nsamp: int, stride: int) -> np.ndarray:
         """Returns `return_nsamp` samples, centered around `sample`,
