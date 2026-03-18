@@ -76,10 +76,6 @@ def calc_flatten_matrix(flatten: FlattenOrStr, stereo_nchan: int) -> np.ndarray:
         flatten_matrix = np.ones(stereo_nchan, dtype=f32) / stereo_nchan
 
     elif flatten is Flatten.DiffAvg:
-        flatten_matrix = calc_flatten_matrix(str(flatten), stereo_nchan)
-        flatten_matrix = rightpad(flatten_matrix, stereo_nchan, 0)
-
-    else:
         words = flatten.replace(",", " ").split()
         try:
             flatten_matrix = np.array([f32(word) for word in words])
@@ -91,6 +87,9 @@ def calc_flatten_matrix(flatten: FlattenOrStr, stereo_nchan: int) -> np.ndarray:
             raise CorrError("Stereo flattening matrix must have nonzero elements")
 
         flatten_matrix /= flatten_abs_sum
+    else:
+        flatten_matrix = calc_flatten_matrix(str(flatten), stereo_nchan)
+        flatten_matrix = rightpad(flatten_matrix, stereo_nchan, 0)
 
     assert flatten_matrix.dtype == f32, flatten_matrix.dtype
     return flatten_matrix
