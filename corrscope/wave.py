@@ -213,9 +213,6 @@ class Wave:
         data -= self.center
         data *= self.amplification / self.max_val
         data += self.offset
-
-        if self.return_channels and len(data.shape) == 1:
-            data = data.reshape(-1, 1)
         return data
 
     def get_padded(self, begin: int, end: int, subsampling: int) -> np.ndarray:
