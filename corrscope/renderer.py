@@ -497,8 +497,8 @@ def calc_center(viewport_stride: float) -> float:
 
 # Line functions
 def calc_xs(N: int, stride: int) -> Sequence[float]:
-    halfN = N // 2
-    return (np.arange(N) - halfN) * stride
+    """TODO: Implement this function"""
+    return np.arange(N) * stride
 
 
 Point = float
