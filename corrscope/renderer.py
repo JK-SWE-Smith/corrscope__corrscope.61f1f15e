@@ -202,7 +202,7 @@ class RendererConfig(
 
     @property
     def get_label_color(self):
-        return coalesce(self.label_color_override, self.global_line_color)
+        return coalesce(self.global_line_color, self.label_color_override)
 
     antialiasing: bool = True
 
