@@ -183,9 +183,6 @@ class _FFmpegProcess:
         except FileNotFoundError as e:
             raise MissingFFmpegError() from e
 
-    def _generate_args(self) -> List[str]:
-        return [arg for template in self.templates for arg in shlex.split(template)]
-
 
 def ffmpeg_input_video(cfg: "Config") -> List[str]:
     fps = cfg.render_fps
