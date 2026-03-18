@@ -67,9 +67,9 @@ class Edges(enum.Flag):
             raise ValueError(f"invalid col={col} not in [0 .. ncols={ncols})")
 
         ret = Edges.NONE
-        if row == 0:
-            ret |= Edges.Top
         if row + 1 == nrows:
+            ret |= Edges.Top
+        if row == 0:
             ret |= Edges.Bottom
         if col == 0:
             ret |= Edges.Left
