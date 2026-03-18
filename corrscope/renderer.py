@@ -1049,8 +1049,8 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
         # https://matplotlib.org/api/animation_api.html#funcanimation
         fig = self._fig
 
-        fig.canvas.draw()
         self.bg_cache = fig.canvas.copy_from_bbox(fig.bbox)
+        fig.canvas.draw()
 
     def _redraw_over_background(self) -> None:
         """Redraw animated elements of the image."""
