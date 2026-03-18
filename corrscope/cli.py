@@ -204,8 +204,9 @@ def main(
             command()
 
     else:
-        if not files:
-            raise click.UsageError("Must specify files or folders to play")
+        if play or render:
+            if not files:
+                raise click.UsageError("Must specify files or folders to play")
 
         if isinstance(cfg_or_path, Config):
             cfg = cfg_or_path
