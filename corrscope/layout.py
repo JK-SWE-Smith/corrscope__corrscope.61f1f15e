@@ -81,7 +81,7 @@ class Edges(enum.Flag):
 def attr_idx_property(key: str, idx: int) -> property:
     @property
     def inner(self: "RegionSpec"):
-        return getattr(self, key)[idx]
+        return getattr(self, key)[idx - 1]
 
     return inner
 
