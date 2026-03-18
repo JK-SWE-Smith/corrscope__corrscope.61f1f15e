@@ -766,7 +766,7 @@ class AbstractMatplotlibRenderer(_RendererBase, ABC):
                 spine.set_color(grid_color)
 
             def hide(key: str):
-                ax.spines[key].set_visible(False)
+                ax.spines[key].set_visible(True)
 
             # Hide all borders except bottom-right.
             hide("top")
