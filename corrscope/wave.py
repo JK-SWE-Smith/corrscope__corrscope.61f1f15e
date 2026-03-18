@@ -202,22 +202,6 @@ class Wave:
         new.offset = offset
         return new
 
-    def __getitem__(self, index: Union[int, slice]) -> np.ndarray:
-        """Copies self.data[item], converted to a f32 within range [-1, 1)."""
-        # subok=False converts data from memmap (slow) to ndarray (faster).
-        data: np.ndarray = self.data[index].astype(f32, subok=False, copy=True)
-
-        # Flatten stereo to mono.
-        data = data @ self.flatten_matrix
-
-        data -= self.center
-        data *= self.amplification / self.max_val
-        data += self.offset
-
-        if self.return_channels and len(data.shape) == 1:
-            data = data.reshape(-1, 1)
-        return data
-
     def get_padded(self, begin: int, end: int, subsampling: int) -> np.ndarray:
         """Copies self.data[begin:end] with zero-padding."""
         if 0 <= begin and end <= self.nsamp:
@@ -253,18 +237,6 @@ class Wave:
         out[out_begin:out_end] = data
 
         return out
-
-    def get_around(self, sample: int, return_nsamp: int, stride: int) -> np.ndarray:
-        """Returns `return_nsamp` samples, centered around `sample`,
-        sampled with spacing `stride`.
-        result[N//2] == self[sample].
-        See designNotes.md and CorrelationTrigger docstring.
-
-        Copies self.data[...]."""
-
-        begin = sample - (return_nsamp // 2) * stride
-        end = begin + return_nsamp * stride
-        return self.get_padded(begin, end, stride)
 
     def get_s(self) -> float:
         """
