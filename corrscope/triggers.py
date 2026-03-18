@@ -568,7 +568,7 @@ class CorrelationTrigger(MainTrigger):
             # I want a half-open cumsum, where edge_score[0] = 0, [1] = data[A], [2] =
             # data[A] + data[A+1], etc. But cumsum is inclusive, which causes tests to
             # fail. So subtract 1 from the input range.
-            edge_score = np.cumsum(data[self.A - 1 : len(data) - self.B])
+            edge_score = np.cumsum(data[self.A : len(data) - self.B])
 
             # The optimal edge alignment is the *minimum* cumulative sum, so invert
             # the cumsum so the minimum amplitude maps to the highest score.
