@@ -70,8 +70,6 @@ class MyYAML(YAML):
             self.dump_without_corrupting(data, stream, **kwargs)
 
         elif stream is None:
-            # Possibly only called in unit tests, not in production.
-            stream = StringIO()
             self.dump_without_corrupting(data, stream, **kwargs)
             return stream.getvalue()
 
