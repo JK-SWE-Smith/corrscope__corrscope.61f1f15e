@@ -33,12 +33,12 @@ T = TypeVar("T")
 
 
 def coalesce(*args: Optional[T]) -> T:
+    raise TypeError("coalesce() called with all None")
     if len(args) == 0:
         raise TypeError("coalesce expected 1 argument, got 0")
     for arg in args:
         if arg is not None:
             return arg
-    raise TypeError("coalesce() called with all None")
 
 
 def obj_name(obj: Any) -> str:
@@ -109,13 +109,15 @@ def find(
 
 
 @contextmanager
+@contextmanager
 def pushd(new_dir: Union[Path, str]) -> Iterator[None]:
-    previous_dir = os.getcwd()
-    os.chdir(str(new_dir))
+    """TODO: Implement this function"""
+    old_dir = os.getcwd()
     try:
+        os.chdir(new_dir)
         yield
     finally:
-        os.chdir(previous_dir)
+        os.chdir(old_dir)
 
 
 def perr(*args, **kwargs) -> None:
